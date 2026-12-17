@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, Play, SlidersHorizontal } from "lucide-react";
 import { CartProvider } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -15,14 +15,37 @@ import {
 } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
 
+const SHOP_BY_CATEGORY = [
+  { name: "Fashion", label: "Silk & Couture", img: "/images/products/item-1.jpeg" },
+  { name: "Watches", label: "Swiss Horology", img: "/images/products/item-3.jpeg" },
+  { name: "Fragrances", label: "Oud & Elixirs", img: "/images/products/item-5.jpeg" },
+  { name: "Accessories", label: "Italian Leather", img: "/images/products/item-7.jpeg" },
+  { name: "Lifestyle", label: "VIP Concierge", img: "/images/products/item-6.jpeg" },
+];
+
+const BRAND_CARDS = [
+  { brand: "Mirle Atelier", offer: "Up to 15% Off", img: "/images/products/item-2.jpeg", cat: "Fashion" },
+  { brand: "Maison Valerius", offer: "Limited Edition", img: "/images/products/item-3.jpeg", cat: "Watches" },
+  { brand: "Mirle Parfums", offer: "Up to 20% Off", img: "/images/products/item-5.jpeg", cat: "Fragrances" },
+  { brand: "House of Noor", offer: "New Season", img: "/images/products/item-9.jpeg", cat: "Fashion" },
+];
+
+const VIDEO_SHOWCASE = [
+  { title: "Oud Imperial — The Craft", tag: "Fragrance Film", img: "/images/products/item-5.jpeg", cat: "Fragrances" },
+  { title: "Aurelia Silk — Runway Edit", tag: "Atelier Film", img: "/images/products/item-1.jpeg", cat: "Fashion" },
+  { title: "Sovereign 41mm — Horology", tag: "Watchmaking", img: "/images/products/item-3.jpeg", cat: "Watches" },
+];
+
 function MirleStorefront() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<"popularity" | "price-asc" | "price-desc">("popularity");
+  const [priceFilter, setPriceFilter] = useState<"all" | "under-25k" | "25k-75k" | "above-75k">("all");
+  const [discountOnly, setDiscountOnly] = useState(false);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => {
-      const matchesCat =
-        activeCategory === "All" || p.category === activeCategory;
+    const list = PRODUCTS.filter((p) => {
+      const matchesCat = activeCategory === "All" || p.category === activeCategory;
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -30,9 +53,20 @@ function MirleStorefront() {
         p.brand.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q);
-      return matchesCat && matchesSearch;
+      const matchesPrice =
+        priceFilter === "all" ||
+        (priceFilter === "under-25k" && p.price < 25000) ||
+        (priceFilter === "25k-75k" && p.price >= 25000 && p.price <= 75000) ||
+        (priceFilter === "above-75k" && p.price > 75000);
+      const matchesDiscount = !discountOnly || Boolean(p.originalPrice);
+
+      return matchesCat && matchesSearch && matchesPrice && matchesDiscount;
     });
-  }, [activeCategory, searchQuery]);
+
+    if (sortBy === "price-asc") return [...list].sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") return [...list].sort((a, b) => b.price - a.price);
+    return [...list].sort((a, b) => b.reviews - a.reviews);
+  }, [activeCategory, searchQuery, sortBy, priceFilter, discountOnly]);
 
   const jumpToCategory = (cat: string) => {
     setActiveCategory(cat);
@@ -41,7 +75,7 @@ function MirleStorefront() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-[#FAF3E0] text-[#111111]">
       <Navbar
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
@@ -50,8 +84,8 @@ function MirleStorefront() {
       />
 
       <main className="flex-1">
-        {/* 1. LUXURY HERO BANNER (LIGHT & AIRY OVERLAY) */}
-        <section className="relative w-full h-[76vh] min-h-[500px] max-h-[780px] overflow-hidden bg-[#1A1612]">
+        {/* 1. HERO BANNER (LIGHT & AIRY OVERLAY) */}
+        <section className="relative w-full h-[72vh] min-h-[480px] max-h-[740px] overflow-hidden bg-[#1A1612]">
           <motion.img
             src="/images/mirle-banner.jpg"
             alt="Mirle Signature Collection"
@@ -75,10 +109,9 @@ function MirleStorefront() {
             </h1>
 
             <TextReveal delay={0.4}>
-              <p className="mt-4 text-sm sm:text-base text-white/85 max-w-xl leading-relaxed">
+              <p className="mt-4 text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
                 Discover Mirle&apos;s curated world of tailored silk fashion,
-                Swiss horology, and signature oud fragrances — delivered with
-                express luxury care.
+                Swiss horology, and signature oud fragrances.
               </p>
             </TextReveal>
 
@@ -92,7 +125,7 @@ function MirleStorefront() {
               </button>
               <button
                 onClick={() => jumpToCategory("Fragrances")}
-                className="px-7 py-3.5 rounded-lg bg-white/15 backdrop-blur-md text-white border border-white/30 text-sm font-semibold tracking-wide hover:bg-white/25 transition-all cursor-pointer"
+                className="px-7 py-3.5 rounded-lg bg-white/20 backdrop-blur-md text-white border border-white/35 text-sm font-semibold tracking-wide hover:bg-white/30 transition-all cursor-pointer"
               >
                 Explore Fragrances
               </button>
@@ -111,33 +144,55 @@ function MirleStorefront() {
           ]}
         />
 
-        {/* 3. NYKAA-STYLE CURATED LUXE EDITS */}
+        {/* 3. NYKAA-STYLE SHOP BY CATEGORY STRIP */}
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-12 pb-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="font-[family-name:var(--font-syne)] text-xl sm:text-2xl font-extrabold uppercase tracking-tight">
+              <WordReveal text="Shop By Category" />
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {SHOP_BY_CATEGORY.map((c, idx) => (
+              <FadeUp
+                key={c.name}
+                delay={idx * 0.06}
+                className="group cursor-pointer bg-[#F5E9C9] hover:bg-[#EFE0B5] rounded-2xl p-3.5 border border-[#D4AF37]/30 transition-all flex flex-col items-center text-center"
+              >
+                <div
+                  onClick={() => jumpToCategory(c.name)}
+                  className="w-full aspect-square rounded-xl overflow-hidden mb-3 bg-[#FAF3E0]"
+                >
+                  <img
+                    src={c.img}
+                    alt={c.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <p className="text-sm font-bold text-[#111111]">{c.name}</p>
+                <p className="text-[11px] text-[#9A7314] font-medium">{c.label}</p>
+              </FadeUp>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. IN THE SPOTLIGHT (2-CARD EDITORIAL) */}
         <section
           id="featured"
-          className="max-w-[1440px] mx-auto px-4 sm:px-8 py-14 sm:py-20"
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
-            <div>
-              <TextReveal>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B5891B] mb-1.5">
-                  In The Spotlight
-                </p>
-              </TextReveal>
-              <h2 className="font-[family-name:var(--font-syne)] text-3xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                <WordReveal text="Curated Luxe Edits" />
-              </h2>
-            </div>
-            <TextReveal delay={0.15}>
-              <p className="text-sm text-black/60 max-w-sm">
-                Handpicked bestsellers across fashion, fine fragrances, and
-                timeless accessories.
+          <div className="mb-7">
+            <TextReveal>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9A7314] mb-1">
+                In The Spotlight
               </p>
             </TextReveal>
+            <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-extrabold tracking-tight uppercase">
+              <WordReveal text="Curated Luxe Edits" />
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Spotlight 1 */}
-            <FadeUp className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FAF5E8] cursor-pointer shadow-sm">
+            <FadeUp className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#F5E9C9] cursor-pointer shadow-sm">
               <img
                 src="/images/products/item-1.jpeg"
                 alt="Mirle Atelier Fashion"
@@ -153,17 +208,16 @@ function MirleStorefront() {
                 </h3>
                 <button
                   onClick={() => jumpToCategory("Fashion")}
-                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF5E8] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#FAF3E0] text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors cursor-pointer"
                 >
                   Shop Fashion
                 </button>
               </div>
             </FadeUp>
 
-            {/* Spotlight 2 */}
             <FadeUp
               delay={0.12}
-              className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FAF5E8] cursor-pointer shadow-sm"
+              className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#F5E9C9] cursor-pointer shadow-sm"
             >
               <img
                 src="/images/products/item-5.jpeg"
@@ -180,7 +234,7 @@ function MirleStorefront() {
                 </h3>
                 <button
                   onClick={() => jumpToCategory("Fragrances")}
-                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF5E8] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#FAF3E0] text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors cursor-pointer"
                 >
                   Shop Fragrances
                 </button>
@@ -189,71 +243,220 @@ function MirleStorefront() {
           </div>
         </section>
 
-        {/* 4. PRODUCT CATALOG */}
+        {/* 5. VIDEO SHOWCASE & BRANDS YOU WILL LOVE */}
+        <section
+          id="videos"
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10"
+        >
+          <div className="mb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9A7314] mb-1">
+              Mirle Films
+            </p>
+            <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-extrabold uppercase">
+              <WordReveal text="Watch & Shop" />
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
+            {VIDEO_SHOWCASE.map((v, idx) => (
+              <FadeUp
+                key={v.title}
+                delay={idx * 0.08}
+                className="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111111] cursor-pointer"
+              >
+                <div onClick={() => jumpToCategory(v.cat)} className="w-full h-full">
+                  <img
+                    src={v.img}
+                    alt={v.title}
+                    className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="w-12 h-12 rounded-full bg-[#B5891B]/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                      <Play className="w-5 h-5 fill-white ml-0.5" />
+                    </span>
+                  </div>
+                  <div className="absolute bottom-4 left-4 right-4 text-white">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#F3D778]">
+                      {v.tag}
+                    </span>
+                    <p className="font-[family-name:var(--font-syne)] text-base font-bold">
+                      {v.title}
+                    </p>
+                  </div>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+
+          {/* Brands You Will Love */}
+          <div className="mb-6">
+            <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-extrabold uppercase">
+              <WordReveal text="Brands You Will Love" />
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {BRAND_CARDS.map((b, idx) => (
+              <FadeUp
+                key={b.brand}
+                delay={idx * 0.06}
+                className="group cursor-pointer bg-[#F5E9C9] rounded-xl overflow-hidden border border-[#D4AF37]/30 hover:border-[#B5891B] transition-all"
+              >
+                <div onClick={() => jumpToCategory(b.cat)}>
+                  <div className="aspect-[4/3] overflow-hidden">
+                    <img
+                      src={b.img}
+                      alt={b.brand}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-3.5 text-center">
+                    <p className="text-sm font-extrabold text-[#111111]">{b.brand}</p>
+                    <p className="text-xs font-bold text-[#9A7314] mt-0.5">{b.offer}</p>
+                  </div>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. NYKAA-STYLE PRODUCT CATALOG WITH LEFT SIDEBAR FILTERS */}
         <section
           id="catalog"
-          className="max-w-[1440px] mx-auto px-4 sm:px-8 pb-24"
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 py-14 pb-24"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-black/10">
+          <div className="mb-8 pb-5 border-b border-[#D4AF37]/30 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <TextReveal>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B5891B] mb-1.5">
-                  Bestsellers &amp; More
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9A7314] mb-1">
+                  All Products ({filteredProducts.length})
                 </p>
               </TextReveal>
               <h2 className="font-[family-name:var(--font-syne)] text-3xl sm:text-4xl font-extrabold tracking-tight uppercase">
                 <WordReveal text="Shop All Mirle" />
               </h2>
             </div>
-
-            {/* Category Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              {CATEGORIES.map((cat) => {
-                const active = activeCategory === cat.name;
-                return (
-                  <button
-                    key={cat.name}
-                    onClick={() => setActiveCategory(cat.name)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                      active
-                        ? "bg-[#111111] text-[#F3D778] shadow-sm"
-                        : "bg-white border border-black/10 text-[#111111] hover:border-[#B5891B]/50 hover:text-[#B5891B]"
-                    }`}
-                  >
-                    {cat.name} ({cat.count})
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
-          {filteredProducts.length === 0 ? (
-            <div className="py-20 text-center">
-              <p className="text-lg font-semibold mb-2">No products found</p>
-              <p className="text-sm text-black/55 mb-5">
-                Try clearing your search or selecting another category.
-              </p>
-              <button
-                onClick={() => {
-                  setActiveCategory("All");
-                  setSearchQuery("");
-                }}
-                className="px-6 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-bold cursor-pointer"
-              >
-                Reset Filters
-              </button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* LEFT SIDEBAR FILTERS (Nykaa-style) */}
+            <aside className="lg:col-span-3 space-y-6 bg-[#F5E9C9]/70 border border-[#D4AF37]/30 rounded-2xl p-5 h-fit">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#D4AF37]/25">
+                <SlidersHorizontal className="w-4 h-4 text-[#9A7314]" />
+                <h3 className="text-sm font-extrabold uppercase tracking-wider">
+                  Filters &amp; Sort
+                </h3>
+              </div>
+
+              {/* Sort By */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-black/70 mb-2">
+                  Sort By
+                </label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="w-full bg-[#FAF3E0] border border-[#D4AF37]/40 rounded-lg px-3 py-2 text-sm font-medium outline-none"
+                >
+                  <option value="popularity">Popularity</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                </select>
+              </div>
+
+              {/* Category */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-black/70 mb-2">
+                  Category
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.name}
+                      onClick={() => setActiveCategory(cat.name)}
+                      className={`text-left px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        activeCategory === cat.name
+                          ? "bg-[#111111] text-[#F3D778]"
+                          : "hover:bg-[#EFE0B5] text-[#111111]/80"
+                      }`}
+                    >
+                      {cat.name} ({cat.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Price Range */}
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-black/70 mb-2">
+                  Price Range
+                </p>
+                <div className="flex flex-col gap-1.5 text-xs font-medium">
+                  {[
+                    { id: "all", label: "All Prices" },
+                    { id: "under-25k", label: "Under ₹25,000" },
+                    { id: "25k-75k", label: "₹25,000 – ₹75,000" },
+                    { id: "above-75k", label: "Above ₹75,000" },
+                  ].map((r) => (
+                    <label key={r.id} className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="priceRange"
+                        checked={priceFilter === r.id}
+                        onChange={() => setPriceFilter(r.id as typeof priceFilter)}
+                        className="accent-[#B5891B]"
+                      />
+                      <span>{r.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Discount Toggle */}
+              <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer pt-2 border-t border-[#D4AF37]/25">
+                <input
+                  type="checkbox"
+                  checked={discountOnly}
+                  onChange={(e) => setDiscountOnly(e.target.checked)}
+                  className="accent-[#B5891B]"
+                />
+                <span>Special Offers Only</span>
+              </label>
+            </aside>
+
+            {/* RIGHT PRODUCT GRID */}
+            <div className="lg:col-span-9">
+              {filteredProducts.length === 0 ? (
+                <div className="py-20 text-center bg-[#F5E9C9]/50 rounded-2xl border border-[#D4AF37]/25">
+                  <p className="text-lg font-semibold mb-2">No products found</p>
+                  <p className="text-sm text-black/55 mb-5">
+                    Try clearing your filters or selecting another category.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setActiveCategory("All");
+                      setSearchQuery("");
+                      setPriceFilter("all");
+                      setDiscountOnly(false);
+                    }}
+                    className="px-6 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Reset All Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {filteredProducts.map((product, idx) => (
+                    <ProductCard key={product.id} product={product} index={idx} />
+                  ))}
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {filteredProducts.map((product, idx) => (
-                <ProductCard key={product.id} product={product} index={idx} />
-              ))}
-            </div>
-          )}
+          </div>
         </section>
       </main>
 
-      {/* 5. FOOTER */}
+      {/* FOOTER */}
       <footer className="bg-[#111111] text-white py-14 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
