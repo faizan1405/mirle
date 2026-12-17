@@ -30,8 +30,8 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white border-b border-black/8 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
-      {/* Nykaa-style Top Pink Offer Strip */}
-      <div className="bg-gradient-to-r from-[#FC2779] via-[#E80071] to-[#FC2779] text-white text-[11px] sm:text-xs font-medium px-4 sm:px-8 py-1.5 flex items-center justify-between">
+      {/* Top Luxury Offer Strip */}
+      <div className="bg-[#111111] text-[#F3D778] text-[11px] sm:text-xs font-medium px-4 sm:px-8 py-1.5 flex items-center justify-between">
         <span className="inline-flex items-center gap-1.5 truncate">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
           BEAUTY &amp; LUXURY BONANZA — Complimentary Gift &amp; Express Delivery Above ₹15,000
@@ -52,7 +52,7 @@ export function Navbar({
         {/* Brand Wordmark */}
         <a
           href="#"
-          className="font-[family-name:var(--font-syne)] text-2xl sm:text-[26px] font-extrabold tracking-tight uppercase text-[#FC2779] shrink-0"
+          className="font-[family-name:var(--font-syne)] text-2xl sm:text-[26px] font-extrabold tracking-tight uppercase text-[#111111] shrink-0"
         >
           MIRLE
         </a>
@@ -67,13 +67,13 @@ export function Navbar({
                 onClick={() => handleCatClick(cat.name)}
                 className={`relative text-sm font-semibold transition-colors py-1 cursor-pointer ${
                   isActive
-                    ? "text-[#FC2779]"
-                    : "text-[#111111]/75 hover:text-[#FC2779]"
+                    ? "text-[#B5891B]"
+                    : "text-[#111111]/75 hover:text-[#B5891B]"
                 }`}
               >
                 {cat.name}
                 {isActive && (
-                  <span className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-[#FC2779]" />
+                  <span className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-[#B5891B]" />
                 )}
               </button>
             );
@@ -82,7 +82,7 @@ export function Navbar({
 
         {/* Right Search + Bag */}
         <div className="flex items-center gap-3 flex-1 lg:flex-initial justify-end">
-          <div className="flex items-center bg-[#F4F4F5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#FC2779]/30 border border-transparent focus-within:border-[#FC2779]/40 rounded-lg px-3 py-2 w-full max-w-[260px] sm:max-w-[300px] transition-all">
+          <div className="flex items-center bg-[#F4F4F5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#B5891B]/30 border border-transparent focus-within:border-[#B5891B]/40 rounded-lg px-3 py-2 w-full max-w-[260px] sm:max-w-[300px] transition-all">
             <Search className="w-4 h-4 text-black/45 shrink-0 mr-2" />
             <input
               type="text"
@@ -105,11 +105,11 @@ export function Navbar({
           <button
             onClick={openCart}
             aria-label="Open shopping bag"
-            className="relative p-2.5 rounded-full hover:bg-[#FFF0F5] text-[#111111] hover:text-[#FC2779] transition-colors cursor-pointer shrink-0"
+            className="relative p-2.5 rounded-full hover:bg-[#FAF5E8] text-[#111111] hover:text-[#B5891B] transition-colors cursor-pointer shrink-0"
           >
             <ShoppingBag className="w-5 h-5" />
             {totalItems > 0 && (
-              <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FC2779] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B5891B] text-white text-[10px] font-bold flex items-center justify-center">
                 {totalItems}
               </span>
             )}
@@ -134,8 +134,8 @@ export function Navbar({
               onClick={() => handleCatClick(cat.name)}
               className={`text-left py-2 px-3 rounded-lg text-sm font-semibold ${
                 activeCategory === cat.name
-                  ? "bg-[#FC2779] text-white"
-                  : "text-black/80 hover:bg-[#FFF0F5]"
+                  ? "bg-[#B5891B] text-white"
+                  : "text-black/80 hover:bg-[#FAF5E8]"
               }`}
             >
               {cat.name}

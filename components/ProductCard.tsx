@@ -33,10 +33,10 @@ export function ProductCard({ product, index }: ProductCardProps) {
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group flex flex-col bg-white rounded-xl border border-black/8 overflow-hidden hover:shadow-[0_12px_30px_rgba(252,39,121,0.08)] hover:border-[#FC2779]/30 transition-all duration-300"
+      className="group flex flex-col bg-white rounded-xl border border-black/8 overflow-hidden hover:shadow-[0_12px_30px_rgba(181,137,27,0.1)] hover:border-[#B5891B]/40 transition-all duration-300"
     >
       {/* Image Container */}
-      <div className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FFF5F8]">
+      <div className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FAF7F0]">
         <img
           src={product.image}
           alt={product.name}
@@ -58,7 +58,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
 
         {/* Badge */}
         {product.badge && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#FC2779] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#111111] text-[#F3D778] text-[10px] font-bold uppercase tracking-wider shadow-xs">
             {product.badge}
           </span>
         )}
@@ -67,7 +67,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FC2779]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B5891B]">
             {product.brand}
           </p>
           <h3 className="text-sm sm:text-[15px] font-semibold text-[#111111] leading-snug mt-0.5 line-clamp-1">
@@ -96,18 +96,18 @@ export function ProductCard({ product, index }: ProductCardProps) {
 
           {/* Rating */}
           <div className="flex items-center gap-1.5 mt-2 text-xs text-black/60">
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FFF0F5] text-[#FC2779] font-bold text-[11px]">
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FAF5E8] text-[#B5891B] font-bold text-[11px]">
               {product.rating.toFixed(1)}
-              <Star className="w-2.5 h-2.5 fill-[#FC2779]" />
+              <Star className="w-2.5 h-2.5 fill-[#B5891B]" />
             </span>
             <span>({product.reviews} reviews)</span>
           </div>
         </div>
 
-        {/* Nykaa-style Pink Add to Bag Button */}
+        {/* Add to Bag Button */}
         <button
           onClick={() => addToCart(product)}
-          className="w-full py-2.5 px-4 rounded-lg bg-[#FC2779] hover:bg-[#E80071] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full py-2.5 px-4 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <ShoppingBag className="w-3.5 h-3.5" />
           Add to Bag

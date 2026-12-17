@@ -163,7 +163,7 @@ export function CartDrawer() {
                 </p>
                 <button
                   onClick={handleCheckout}
-                  className="w-full py-3.5 rounded-lg bg-[#FC2779] hover:bg-[#E80071] text-white text-sm font-bold tracking-wide transition-colors cursor-pointer"
+                  className="w-full py-3.5 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-sm font-bold tracking-wide transition-colors cursor-pointer"
                 >
                   Proceed to Checkout
                 </button>

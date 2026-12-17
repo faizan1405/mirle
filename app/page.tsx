@@ -41,7 +41,7 @@ function MirleStorefront() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9FB] text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#111111]">
       <Navbar
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
@@ -50,21 +50,21 @@ function MirleStorefront() {
       />
 
       <main className="flex-1">
-        {/* 1. NYKAA-INSPIRED LUXURY HERO BANNER */}
-        <section className="relative w-full h-[76vh] min-h-[500px] max-h-[780px] overflow-hidden bg-[#1A0B12]">
+        {/* 1. LUXURY HERO BANNER (LIGHT & AIRY OVERLAY) */}
+        <section className="relative w-full h-[76vh] min-h-[500px] max-h-[780px] overflow-hidden bg-[#1A1612]">
           <motion.img
             src="/images/mirle-banner.jpg"
             alt="Mirle Signature Collection"
-            initial={{ scale: 1.07, opacity: 0.85 }}
+            initial={{ scale: 1.07, opacity: 0.9 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-black/15 to-transparent" />
 
           <div className="relative z-10 max-w-[1440px] mx-auto h-full px-4 sm:px-8 flex flex-col justify-center">
             <TextReveal delay={0.1}>
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FC2779] text-white text-[11px] font-bold uppercase tracking-[0.2em] mb-4">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B5891B] text-white text-[11px] font-bold uppercase tracking-[0.2em] mb-4">
                 <Sparkles className="w-3.5 h-3.5" />
                 Mirle Luxe Edit 2026
               </span>
@@ -85,7 +85,7 @@ function MirleStorefront() {
             <FadeUp delay={0.55} className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => jumpToCategory("All")}
-                className="px-7 py-3.5 rounded-lg bg-[#FC2779] hover:bg-[#E80071] text-white text-sm font-bold tracking-wide transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg"
+                className="px-7 py-3.5 rounded-lg bg-[#B5891B] hover:bg-[#9A7314] text-white text-sm font-bold tracking-wide transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg"
               >
                 Shop Now
                 <ArrowRight className="w-4 h-4" />
@@ -119,7 +119,7 @@ function MirleStorefront() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
             <div>
               <TextReveal>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#FC2779] mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B5891B] mb-1.5">
                   In The Spotlight
                 </p>
               </TextReveal>
@@ -137,15 +137,15 @@ function MirleStorefront() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Spotlight 1 */}
-            <FadeUp className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FFF0F5] cursor-pointer shadow-sm">
+            <FadeUp className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FAF5E8] cursor-pointer shadow-sm">
               <img
                 src="/images/products/item-1.jpeg"
                 alt="Mirle Atelier Fashion"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="inline-block px-2.5 py-0.5 rounded bg-[#FC2779] text-[10px] font-bold uppercase tracking-wider mb-2">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#B5891B] text-[10px] font-bold uppercase tracking-wider mb-2">
                   Atelier Fashion
                 </span>
                 <h3 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-bold mb-3">
@@ -153,7 +153,7 @@ function MirleStorefront() {
                 </h3>
                 <button
                   onClick={() => jumpToCategory("Fashion")}
-                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FFF0F5] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF5E8] transition-colors cursor-pointer"
                 >
                   Shop Fashion
                 </button>
@@ -163,16 +163,16 @@ function MirleStorefront() {
             {/* Spotlight 2 */}
             <FadeUp
               delay={0.12}
-              className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FFF0F5] cursor-pointer shadow-sm"
+              className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#FAF5E8] cursor-pointer shadow-sm"
             >
               <img
                 src="/images/products/item-5.jpeg"
                 alt="Mirle Parfums"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
-                <span className="inline-block px-2.5 py-0.5 rounded bg-[#FC2779] text-[10px] font-bold uppercase tracking-wider mb-2">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-[#B5891B] text-[10px] font-bold uppercase tracking-wider mb-2">
                   Haute Parfumerie
                 </span>
                 <h3 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-bold mb-3">
@@ -180,7 +180,7 @@ function MirleStorefront() {
                 </h3>
                 <button
                   onClick={() => jumpToCategory("Fragrances")}
-                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FFF0F5] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF5E8] transition-colors cursor-pointer"
                 >
                   Shop Fragrances
                 </button>
@@ -197,7 +197,7 @@ function MirleStorefront() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-black/10">
             <div>
               <TextReveal>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#FC2779] mb-1.5">
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B5891B] mb-1.5">
                   Bestsellers &amp; More
                 </p>
               </TextReveal>
@@ -216,8 +216,8 @@ function MirleStorefront() {
                     onClick={() => setActiveCategory(cat.name)}
                     className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                       active
-                        ? "bg-[#FC2779] text-white shadow-sm"
-                        : "bg-white border border-black/10 text-[#111111] hover:border-[#FC2779]/50 hover:text-[#FC2779]"
+                        ? "bg-[#111111] text-[#F3D778] shadow-sm"
+                        : "bg-white border border-black/10 text-[#111111] hover:border-[#B5891B]/50 hover:text-[#B5891B]"
                     }`}
                   >
                     {cat.name} ({cat.count})
@@ -238,7 +238,7 @@ function MirleStorefront() {
                   setActiveCategory("All");
                   setSearchQuery("");
                 }}
-                className="px-6 py-2.5 rounded-lg bg-[#FC2779] text-white text-xs font-bold cursor-pointer"
+                className="px-6 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-bold cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -254,10 +254,10 @@ function MirleStorefront() {
       </main>
 
       {/* 5. FOOTER */}
-      <footer className="bg-[#1A0B12] text-white py-14 px-4 sm:px-8">
+      <footer className="bg-[#111111] text-white py-14 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <p className="font-[family-name:var(--font-syne)] text-2xl font-extrabold tracking-tight uppercase text-[#FC2779]">
+            <p className="font-[family-name:var(--font-syne)] text-2xl font-extrabold tracking-tight uppercase text-[#F3D778]">
               MIRLE
             </p>
             <p className="text-xs text-white/60 mt-1">
