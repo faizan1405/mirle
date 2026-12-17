@@ -2,9 +2,41 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Plus, Minus, Trash2, ShoppingBag, CheckCircle2 } from "lucide-react";
+import {
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  ShoppingBag,
+  CheckCircle2,
+  CreditCard,
+  Banknote,
+  Loader2,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/lib/data";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export function CartDrawer() {
   const {
@@ -17,22 +49,104 @@ export function CartDrawer() {
     subtotal,
     totalItems,
   } = useCart();
-  const [checkedOut, setCheckedOut] = useState(false);
 
-  const handleCheckout = () => {
-    setCheckedOut(true);
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "razorpay">("cod");
+  const [processing, setProcessing] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    id: string;
+    method: string;
+    note?: string;
+  } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const finishOrder = (id: string, method: string, note?: string) => {
+    setConfirmedOrder({ id, method, note });
     setTimeout(() => {
       clearCart();
-      setCheckedOut(false);
+      setConfirmedOrder(null);
       closeCart();
-    }, 2200);
+    }, 2800);
+  };
+
+  const handleCheckout = async () => {
+    setErrorMsg(null);
+    if (paymentMethod === "cod") {
+      finishOrder(`MRL-${Math.floor(1000 + Math.random() * 9000)}`, "Cash on Delivery");
+      return;
+    }
+
+    // Razorpay Flow
+    setProcessing(true);
+    try {
+      const res = await fetch("/api/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: subtotal }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorMsg(data.error || "Could not start Razorpay checkout.");
+        setProcessing(false);
+        return;
+      }
+
+      if (!data.configured) {
+        // Keys not added yet — show clear demo confirmation
+        setProcessing(false);
+        finishOrder(
+          `MRL-RZP-${Math.floor(1000 + Math.random() * 9000)}`,
+          "Razorpay (Test Mode)",
+          "Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Vercel to enable live popup."
+        );
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setErrorMsg("Failed to load Razorpay SDK. Please try again.");
+        setProcessing(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: "MIRLE",
+        description: `Mirle Order (${totalItems} items)`,
+        order_id: data.orderId,
+        theme: { color: "#B5891B" },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          const verifyRes = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(response),
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyData.verified) {
+            finishOrder(response.razorpay_payment_id, "Razorpay Online");
+          } else {
+            setErrorMsg("Payment verification failed. Please contact support.");
+          }
+        },
+      });
+      rzp.open();
+    } catch {
+      setErrorMsg("Network error while initializing payment.");
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -41,7 +155,6 @@ export function CartDrawer() {
             className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs"
           />
 
-          {/* Drawer */}
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -68,14 +181,18 @@ export function CartDrawer() {
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              {checkedOut ? (
+              {confirmedOrder ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
                   <CheckCircle2 className="w-14 h-14 text-emerald-600 mb-4" />
-                  <h3 className="font-[family-name:var(--font-syne)] text-xl font-bold mb-2">
+                  <h3 className="font-[family-name:var(--font-syne)] text-xl font-bold mb-1">
                     Order Confirmed
                   </h3>
+                  <p className="text-xs font-bold text-[#B5891B] uppercase tracking-wider mb-2">
+                    {confirmedOrder.id} • {confirmedOrder.method}
+                  </p>
                   <p className="text-sm text-black/60 max-w-xs">
-                    Thank you for shopping with Mirle. Your curated order is being prepared.
+                    {confirmedOrder.note ||
+                      "Thank you for shopping with Mirle. Your curated order is being prepared."}
                   </p>
                 </div>
               ) : items.length === 0 ? (
@@ -151,21 +268,59 @@ export function CartDrawer() {
               )}
             </div>
 
-            {/* Footer */}
-            {items.length > 0 && !checkedOut && (
-              <div className="px-6 py-5 border-t border-black/10 bg-[#FAFAFA]">
-                <div className="flex items-center justify-between text-sm mb-1.5">
+            {/* Footer with Payment Method Selector */}
+            {items.length > 0 && !confirmedOrder && (
+              <div className="px-6 py-5 border-t border-black/10 bg-[#FAFAFA] space-y-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-black/60 mb-2">
+                    Select Payment Method
+                  </p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("cod")}
+                      className={`p-2.5 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        paymentMethod === "cod"
+                          ? "border-[#B5891B] bg-[#FAF5E8] text-[#111111]"
+                          : "border-black/15 bg-white text-black/70 hover:border-black/30"
+                      }`}
+                    >
+                      <Banknote className="w-4 h-4 text-[#B5891B]" />
+                      Cash on Delivery
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod("razorpay")}
+                      className={`p-2.5 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                        paymentMethod === "razorpay"
+                          ? "border-[#B5891B] bg-[#FAF5E8] text-[#111111]"
+                          : "border-black/15 bg-white text-black/70 hover:border-black/30"
+                      }`}
+                    >
+                      <CreditCard className="w-4 h-4 text-[#B5891B]" />
+                      Razorpay Online
+                    </button>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-red-600">{errorMsg}</p>
+                )}
+
+                <div className="flex items-center justify-between text-sm">
                   <span className="text-black/60">Subtotal</span>
                   <span className="font-bold text-base">{formatINR(subtotal)}</span>
                 </div>
-                <p className="text-xs text-black/50 mb-4">
-                  Complimentary express shipping &amp; luxury gift packaging included.
-                </p>
+
                 <button
                   onClick={handleCheckout}
-                  className="w-full py-3.5 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-sm font-bold tracking-wide transition-colors cursor-pointer"
+                  disabled={processing}
+                  className="w-full py-3.5 rounded-lg bg-[#111111] hover:bg-[#B5891B] disabled:opacity-60 text-white text-sm font-bold tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
-                  Proceed to Checkout
+                  {processing && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {paymentMethod === "cod"
+                    ? "Place COD Order"
+                    : "Pay with Razorpay"}
                 </button>
               </div>
             )}
