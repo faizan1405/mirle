@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ShoppingBag, Star } from "lucide-react";
 import { Product, formatINR } from "@/lib/data";
@@ -36,7 +37,10 @@ export function ProductCard({ product, index }: ProductCardProps) {
       className="group flex flex-col bg-white rounded-xl border border-black/8 overflow-hidden hover:shadow-[0_12px_30px_rgba(181,137,27,0.1)] hover:border-[#B5891B]/40 transition-all duration-300"
     >
       {/* Image Container */}
-      <div className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FAF7F0]">
+      <Link
+        href={`/product/${product.id}`}
+        className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FAF7F0] block"
+      >
         <img
           src={product.image}
           alt={product.name}
@@ -62,7 +66,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
             {product.badge}
           </span>
         )}
-      </div>
+      </Link>
 
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
@@ -70,9 +74,11 @@ export function ProductCard({ product, index }: ProductCardProps) {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B5891B]">
             {product.brand}
           </p>
-          <h3 className="text-sm sm:text-[15px] font-semibold text-[#111111] leading-snug mt-0.5 line-clamp-1">
-            {product.name}
-          </h3>
+          <Link href={`/product/${product.id}`}>
+            <h3 className="text-sm sm:text-[15px] font-semibold text-[#111111] hover:text-[#B5891B] leading-snug mt-0.5 line-clamp-1 transition-colors">
+              {product.name}
+            </h3>
+          </Link>
           <p className="text-xs text-black/55 line-clamp-1 mt-0.5">
             {product.description}
           </p>
