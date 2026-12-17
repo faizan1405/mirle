@@ -44,6 +44,10 @@ export function Navbar({
           <a href="#catalog" className="hover:text-white transition-colors">
             Offers
           </a>
+          <span>|</span>
+          <a href="/admin" className="hover:text-white transition-colors">
+            Admin
+          </a>
         </div>
       </div>
 
