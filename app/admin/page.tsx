@@ -25,11 +25,14 @@ import { PRODUCTS, Product, CATEGORIES, formatINR } from "@/lib/data";
 type AdminSection =
   | "dashboard"
   | "products"
-  | "add-product"
   | "categories"
   | "customers"
   | "orders"
   | "settings";
+
+interface AdminProduct extends Product {
+  seoKeywords?: string[];
+}
 
 interface Order {
   id: string;
@@ -148,12 +151,18 @@ export default function AdminPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Live States
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [products, setProducts] = useState<AdminProduct[]>(
+    PRODUCTS.map((p) => ({
+      ...p,
+      seoKeywords: [p.category.toLowerCase(), p.brand.toLowerCase(), "mirle luxury"],
+    }))
+  );
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [customers] = useState<Customer[]>(INITIAL_CUSTOMERS);
   const [categories, setCategories] =
     useState<CategoryItem[]>(INITIAL_CATEGORIES);
   const [search, setSearch] = useState("");
+  const [showAddModal, setShowAddModal] = useState(false);
 
   // Add Product Form State
   const [newName, setNewName] = useState("");
@@ -163,6 +172,7 @@ export default function AdminPage() {
   const [newPrice, setNewPrice] = useState("");
   const [newOriginalPrice, setNewOriginalPrice] = useState("");
   const [newBadge, setNewBadge] = useState("New Arrival");
+  const [newSeoKeywords, setNewSeoKeywords] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [productAddedToast, setProductAddedToast] = useState(false);
 
@@ -185,7 +195,6 @@ export default function AdminPage() {
   }[] = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "products", label: "Products", icon: Package },
-    { id: "add-product", label: "Add Product", icon: PlusCircle },
     { id: "categories", label: "Categories", icon: Tags },
     { id: "customers", label: "Customers", icon: Users },
     { id: "orders", label: "Orders", icon: ShoppingCart },
@@ -203,7 +212,12 @@ export default function AdminPage() {
     e.preventDefault();
     if (!newName.trim() || !newPrice) return;
 
-    const created: Product = {
+    const parsedKeywords = newSeoKeywords
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
+
+    const created: AdminProduct = {
       id: `mirle-${Date.now()}`,
       name: newName.trim(),
       brand: newBrand.trim() || "Mirle Atelier",
@@ -218,13 +232,20 @@ export default function AdminPage() {
       description:
         newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
       seller: "Mirle Official",
+      seoKeywords:
+        parsedKeywords.length > 0
+          ? parsedKeywords
+          : [newCategory.toLowerCase(), "mirle"],
     };
 
     setProducts([created, ...products]);
     setNewName("");
     setNewPrice("");
     setNewOriginalPrice("");
+    setNewSeoKeywords("");
     setNewDesc("");
+    setShowAddModal(false);
+    setSection("products");
     setProductAddedToast(true);
     setTimeout(() => setProductAddedToast(false), 3000);
   };
@@ -379,7 +400,7 @@ export default function AdminPage() {
           </div>
 
           <button
-            onClick={() => setSection("add-product")}
+            onClick={() => setShowAddModal(true)}
             className="px-4 py-2 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
@@ -493,9 +514,16 @@ export default function AdminPage() {
                     className="bg-transparent text-sm outline-none w-full"
                   />
                 </div>
-                <span className="text-xs font-semibold text-black/55">
-                  Showing {filteredProducts.length} of {products.length} products
-                </span>
+                <div className="flex items-center gap-3">
+                  {productAddedToast && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                      <CheckCircle2 className="w-4 h-4" /> Product Added!
+                    </span>
+                  )}
+                  <span className="text-xs font-semibold text-black/55">
+                    Showing {filteredProducts.length} of {products.length} products
+                  </span>
+                </div>
               </div>
 
               <div className="bg-white rounded-xl border border-black/8 overflow-hidden shadow-xs">
@@ -505,6 +533,7 @@ export default function AdminPage() {
                       <tr className="border-b border-black/10 bg-[#FAF7F0] text-[11px] font-bold uppercase tracking-wider text-black/60">
                         <th className="py-3.5 px-4">Product</th>
                         <th className="py-3.5 px-4">Category</th>
+                        <th className="py-3.5 px-4">SEO Keywords</th>
                         <th className="py-3.5 px-4">Price</th>
                         <th className="py-3.5 px-4">Rating</th>
                         <th className="py-3.5 px-4 text-right">Actions</th>
@@ -535,6 +564,18 @@ export default function AdminPage() {
                               {p.category}
                             </span>
                           </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex flex-wrap gap-1 max-w-[200px]">
+                              {(p.seoKeywords || []).slice(0, 3).map((kw, i) => (
+                                <span
+                                  key={i}
+                                  className="px-2 py-0.5 rounded bg-black/5 text-[10px] font-medium text-black/70"
+                                >
+                                  #{kw}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
                           <td className="py-3.5 px-4 font-bold">
                             {formatINR(p.price)}
                           </td>
@@ -558,131 +599,148 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* 3. ADD PRODUCT DEDICATED SECTION */}
-          {section === "add-product" && (
-            <div className="max-w-2xl bg-white rounded-2xl border border-black/8 p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h2 className="font-[family-name:var(--font-syne)] text-xl font-extrabold uppercase">
-                    Add New Product
-                  </h2>
-                  <p className="text-xs text-black/55 mt-1">
-                    Publish a new luxury item to the Mirle catalog.
-                  </p>
-                </div>
-                {productAddedToast && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                    <CheckCircle2 className="w-4 h-4" /> Added!
-                  </span>
-                )}
-              </div>
-
-              <form onSubmit={handleAddProduct} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Product Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Velvet Oud Mist 50ml"
-                    className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
-                  />
+          {/* 3. ADD PRODUCT MODAL (TRIGGERED FROM PRODUCTS / TOP BAR) */}
+          {showAddModal && (
+            <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <h2 className="font-[family-name:var(--font-syne)] text-lg font-extrabold uppercase">
+                      Add New Product
+                    </h2>
+                    <p className="text-xs text-black/55 mt-0.5">
+                      Publish a new luxury item with SEO keywords.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowAddModal(false)}
+                    className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer"
+                    aria-label="Close modal"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <form onSubmit={handleAddProduct} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                      Brand
+                      Product Name *
                     </label>
                     <input
                       type="text"
-                      value={newBrand}
-                      onChange={(e) => setNewBrand(e.target.value)}
-                      className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                      Category
-                    </label>
-                    <select
-                      value={newCategory}
-                      onChange={(e) =>
-                        setNewCategory(e.target.value as Product["category"])
-                      }
-                      className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
-                    >
-                      {categories.map((c) => (
-                        <option key={c.name} value={c.name}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                      Price (INR) *
-                    </label>
-                    <input
-                      type="number"
                       required
-                      value={newPrice}
-                      onChange={(e) => setNewPrice(e.target.value)}
-                      placeholder="24500"
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      placeholder="e.g. Velvet Oud Mist 50ml"
                       className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                      Original Price
-                    </label>
-                    <input
-                      type="number"
-                      value={newOriginalPrice}
-                      onChange={(e) => setNewOriginalPrice(e.target.value)}
-                      placeholder="28000"
-                      className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
-                    />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Brand
+                      </label>
+                      <input
+                        type="text"
+                        value={newBrand}
+                        onChange={(e) => setNewBrand(e.target.value)}
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Category
+                      </label>
+                      <select
+                        value={newCategory}
+                        onChange={(e) =>
+                          setNewCategory(e.target.value as Product["category"])
+                        }
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      >
+                        {categories.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Price (INR) *
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        value={newPrice}
+                        onChange={(e) => setNewPrice(e.target.value)}
+                        placeholder="24500"
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Original Price
+                      </label>
+                      <input
+                        type="number"
+                        value={newOriginalPrice}
+                        onChange={(e) => setNewOriginalPrice(e.target.value)}
+                        placeholder="28000"
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Badge
+                      </label>
+                      <input
+                        type="text"
+                        value={newBadge}
+                        onChange={(e) => setNewBadge(e.target.value)}
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                      Badge
+                      SEO Keywords (comma-separated)
                     </label>
                     <input
                       type="text"
-                      value={newBadge}
-                      onChange={(e) => setNewBadge(e.target.value)}
+                      value={newSeoKeywords}
+                      onChange={(e) => setNewSeoKeywords(e.target.value)}
+                      placeholder="e.g. oud perfume, luxury mist, mirle fragrance"
                       className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Description
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={newDesc}
-                    onChange={(e) => setNewDesc(e.target.value)}
-                    placeholder="Short luxury description..."
-                    className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
-                  />
-                </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                      Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={newDesc}
+                      onChange={(e) => setNewDesc(e.target.value)}
+                      placeholder="Short luxury description..."
+                      className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
 
-                <button
-                  type="submit"
-                  className="w-full py-3 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  Publish Product
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    className="w-full py-3 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Publish Product
+                  </button>
+                </form>
+              </div>
             </div>
           )}
 
