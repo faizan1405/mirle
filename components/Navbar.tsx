@@ -96,10 +96,6 @@ export function Navbar({
           <a href="#videos" className="hover:text-[#F3D778] transition-colors">
             Videos
           </a>
-          <span>|</span>
-          <a href="/admin" className="hover:text-[#F3D778] transition-colors">
-            Admin
-          </a>
         </div>
       </div>
 
