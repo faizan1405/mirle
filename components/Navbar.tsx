@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CATEGORIES } from "@/lib/data";
@@ -64,6 +65,7 @@ export function Navbar({
   searchQuery,
   onSearchChange,
 }: NavbarProps) {
+  const router = useRouter();
   const { totalItems, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
@@ -72,8 +74,7 @@ export function Navbar({
     onSelectCategory(cat);
     setHoveredCat(null);
     setMobileOpen(false);
-    const el = document.getElementById("catalog");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    router.push(`/category/${cat.toLowerCase()}`);
   };
 
   return (
