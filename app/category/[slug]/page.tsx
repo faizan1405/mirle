@@ -3,13 +3,49 @@
 import React, { Suspense, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ImagePlus, SlidersHorizontal, ArrowLeft } from "lucide-react";
+import { ArrowLeft, SlidersHorizontal, Sparkles } from "lucide-react";
 import { CartProvider } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ProductCard } from "@/components/ProductCard";
 import { WordReveal, TextReveal } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
+
+const CATEGORY_BANNERS: Record<
+  string,
+  { img: string; tagline: string; subtitle: string }
+> = {
+  All: {
+    img: "/images/mirle-banner.jpg",
+    tagline: "The Complete Mirle Edit",
+    subtitle: "Explore tailored fashion, Swiss horology, oud fragrances, and curated luxury.",
+  },
+  Fashion: {
+    img: "/images/products/item-1.jpeg",
+    tagline: "Mirle Atelier Couture",
+    subtitle: "Tailored champagne-ivory silk trench coats and hand-embroidered eveningwear.",
+  },
+  Watches: {
+    img: "/images/products/item-3.jpeg",
+    tagline: "Maison Valerius Horology",
+    subtitle: "18k gold-plated bezels, sapphire crystal, and automatic Swiss precision.",
+  },
+  Fragrances: {
+    img: "/images/products/item-5.jpeg",
+    tagline: "Haute Parfumerie",
+    subtitle: "Aged Cambodian oud, warm saffron, and Damask rose bottled in hand-cut crystal.",
+  },
+  Accessories: {
+    img: "/images/products/item-7.jpeg",
+    tagline: "Italian Leather Goods",
+    subtitle: "Full-grain calfskin weekenders and bespoke travel essentials with brass hardware.",
+  },
+  Lifestyle: {
+    img: "/images/products/item-6.jpeg",
+    tagline: "Mirle VIP Concierge",
+    subtitle: "Priority access to partner luxury hotels, private lounges, and chauffeur transfers.",
+  },
+};
 
 function CategoryPageContent() {
   const params = useParams();
@@ -74,23 +110,30 @@ function CategoryPageContent() {
           <span className="text-[#9A7314] uppercase">{matchedCategory}</span>
         </div>
 
-        {/* DEDICATED CATEGORY BANNER PLACEHOLDER */}
-        <section className="w-full h-56 sm:h-72 rounded-2xl border-2 border-dashed border-[#B5891B]/50 bg-gradient-to-r from-[#F5E9C9] via-[#FAF3E0] to-[#F5E9C9] flex flex-col items-center justify-center text-center px-6 mb-10">
-          <div className="w-12 h-12 rounded-full bg-[#B5891B]/15 text-[#9A7314] flex items-center justify-center mb-3">
-            <ImagePlus className="w-6 h-6" />
+        {/* DEDICATED CATEGORY PHOTO BANNER */}
+        <section className="relative w-full h-60 sm:h-80 rounded-2xl overflow-hidden bg-[#1A1612] mb-10 shadow-sm border border-[#D4AF37]/30">
+          <img
+            src={
+              (CATEGORY_BANNERS[matchedCategory] || CATEGORY_BANNERS.All).img
+            }
+            alt={`${matchedCategory} Collection Banner`}
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
+          <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-12 text-white">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B5891B] text-[10px] font-bold uppercase tracking-[0.2em] w-fit mb-3">
+              <Sparkles className="w-3 h-3" />
+              {(CATEGORY_BANNERS[matchedCategory] || CATEGORY_BANNERS.All).tagline}
+            </span>
+            <h1 className="font-[family-name:var(--font-syne)] text-3xl sm:text-5xl font-extrabold uppercase tracking-tight">
+              <WordReveal text={`${matchedCategory} Collection`} />
+            </h1>
+            <TextReveal delay={0.2}>
+              <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-lg leading-relaxed">
+                {(CATEGORY_BANNERS[matchedCategory] || CATEGORY_BANNERS.All).subtitle}
+              </p>
+            </TextReveal>
           </div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9A7314] mb-1">
-            {matchedCategory} Collection
-          </p>
-          <h1 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#111111]">
-            <WordReveal text={`${matchedCategory} Banner Coming Soon`} />
-          </h1>
-          <TextReveal delay={0.2}>
-            <p className="text-xs sm:text-sm text-black/60 mt-2 max-w-md">
-              Banner image will come here. Dedicated space reserved for{" "}
-              {matchedCategory} campaign artwork.
-            </p>
-          </TextReveal>
         </section>
 
         {/* FILTER SIDEBAR + PRODUCT GRID */}
