@@ -13,49 +13,37 @@ import { PRODUCTS, CATEGORIES } from "@/lib/data";
 
 const CATEGORY_BANNERS: Record<
   string,
-  { gradient: string; accent: string; tagline: string; subtitle: string; motif: string }
+  { img: string; tagline: string; subtitle: string }
 > = {
   All: {
-    gradient: "from-[#1A140B] via-[#3A2B14] to-[#14100A]",
-    accent: "#F3D778",
+    img: "/images/banners/all-banner.webp",
     tagline: "The Complete Mirle Edit",
     subtitle: "Explore tailored fashion, Swiss horology, oud fragrances, and curated luxury.",
-    motif: "ATELIER • HOROLOGY • PARFUMERIE",
   },
   Fashion: {
-    gradient: "from-[#2B1E16] via-[#593E2A] to-[#1D140E]",
-    accent: "#F5DEB3",
+    img: "/images/banners/fashion-banner.webp",
     tagline: "Mirle Atelier Couture",
     subtitle: "Tailored champagne-ivory silk trench coats and hand-embroidered eveningwear.",
-    motif: "SILK • VELVET • COUTURE",
   },
   Watches: {
-    gradient: "from-[#111318] via-[#262A34] to-[#14110C]",
-    accent: "#D4AF37",
+    img: "/images/banners/watches-banner.webp",
     tagline: "Maison Valerius Horology",
     subtitle: "18k gold-plated bezels, sapphire crystal, and automatic Swiss precision.",
-    motif: "CHRONOGRAPH • SWISS MADE • 18K GOLD",
   },
   Fragrances: {
-    gradient: "from-[#24130D] via-[#4D2918] to-[#180E0A]",
-    accent: "#F3C677",
+    img: "/images/banners/fragrances-banner.webp",
     tagline: "Haute Parfumerie",
     subtitle: "Aged Cambodian oud, warm saffron, and Damask rose bottled in hand-cut crystal.",
-    motif: "OUD IMPERIAL • SAFFRON • AMBERGRIS",
   },
   Accessories: {
-    gradient: "from-[#231911] via-[#463120] to-[#16100B]",
-    accent: "#E8C382",
+    img: "/images/banners/accessories-banner.jpg",
     tagline: "Italian Leather Goods",
     subtitle: "Full-grain calfskin weekenders and bespoke travel essentials with brass hardware.",
-    motif: "CALFSKIN • SUEDE • BRASS",
   },
   Lifestyle: {
-    gradient: "from-[#181612] via-[#3D321C] to-[#12100C]",
-    accent: "#F3D778",
+    img: "/images/banners/lifestyle-banner.webp",
     tagline: "Mirle VIP Concierge",
     subtitle: "Priority access to partner luxury hotels, private lounges, and chauffeur transfers.",
-    motif: "CONCIERGE • PRIVATE LOUNGE • TRAVEL",
   },
 };
 
@@ -122,32 +110,18 @@ function CategoryPageContent() {
           <span className="text-[#9A7314] uppercase">{matchedCategory}</span>
         </div>
 
-        {/* DEDICATED CATEGORY EDITORIAL BANNER (NO PRODUCT PHOTOS) */}
+        {/* DEDICATED CATEGORY AI-GENERATED BANNER */}
         {(() => {
           const banner = CATEGORY_BANNERS[matchedCategory] || CATEGORY_BANNERS.All;
           return (
-            <section
-              className={`relative w-full h-60 sm:h-80 rounded-2xl overflow-hidden bg-gradient-to-br ${banner.gradient} mb-10 shadow-md border border-[#D4AF37]/40`}
-            >
-              {/* Luxury Geometric Gold Foil Overlay */}
-              <svg
-                className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
-                viewBox="0 0 1200 400"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor={banner.accent} stopOpacity="0.9" />
-                    <stop offset="100%" stopColor={banner.accent} stopOpacity="0.05" />
-                  </linearGradient>
-                </defs>
-                <circle cx="980" cy="200" r="240" fill="none" stroke="url(#goldLine)" strokeWidth="1.5" />
-                <circle cx="980" cy="200" r="170" fill="none" stroke="url(#goldLine)" strokeWidth="1" />
-                <circle cx="980" cy="200" r="100" fill="none" stroke="url(#goldLine)" strokeWidth="0.75" />
-                <path d="M0 320 Q 400 220 800 300 T 1200 240" fill="none" stroke="url(#goldLine)" strokeWidth="1.2" />
-              </svg>
-
-              <div className="relative z-10 h-full flex flex-col justify-center px-6 sm:px-12 text-white">
+            <section className="relative w-full h-60 sm:h-80 rounded-2xl overflow-hidden bg-[#1A1612] mb-10 shadow-md border border-[#D4AF37]/40">
+              <img
+                src={banner.img}
+                alt={`${matchedCategory} Collection Banner`}
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
+              <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-12 text-white">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B5891B] text-[10px] font-bold uppercase tracking-[0.2em] w-fit mb-3">
                   <Sparkles className="w-3 h-3" />
                   {banner.tagline}
@@ -156,16 +130,10 @@ function CategoryPageContent() {
                   <WordReveal text={`${matchedCategory} Collection`} />
                 </h1>
                 <TextReveal delay={0.2}>
-                  <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-lg leading-relaxed">
+                  <p className="text-xs sm:text-sm text-white/90 mt-2 max-w-lg leading-relaxed">
                     {banner.subtitle}
                   </p>
                 </TextReveal>
-                <p
-                  className="mt-4 text-[10px] font-bold tracking-[0.3em] uppercase opacity-75"
-                  style={{ color: banner.accent }}
-                >
-                  {banner.motif}
-                </p>
               </div>
             </section>
           );
