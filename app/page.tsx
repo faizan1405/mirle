@@ -16,18 +16,18 @@ import {
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
 
 const SHOP_BY_CATEGORY = [
-  { name: "Fashion", label: "Silk & Couture", img: "/images/products/item-1.jpeg" },
-  { name: "Watches", label: "Swiss Horology", img: "/images/products/item-3.jpeg" },
-  { name: "Fragrances", label: "Oud & Elixirs", img: "/images/products/item-5.jpeg" },
-  { name: "Accessories", label: "Italian Leather", img: "/images/products/item-7.jpeg" },
-  { name: "Lifestyle", label: "VIP Concierge", img: "/images/products/item-6.jpeg" },
+  { name: "Fashion", label: "Silk & Couture", img: "/images/products/item-1.jpeg", hoverImg: "/images/products/item-2.jpeg" },
+  { name: "Watches", label: "Swiss Horology", img: "/images/products/item-3.jpeg", hoverImg: "/images/products/item-4.jpeg" },
+  { name: "Fragrances", label: "Oud & Elixirs", img: "/images/products/item-5.jpeg", hoverImg: "/images/products/item-6.jpeg" },
+  { name: "Accessories", label: "Italian Leather", img: "/images/products/item-7.jpeg", hoverImg: "/images/products/item-8.jpeg" },
+  { name: "Lifestyle", label: "VIP Concierge", img: "/images/products/item-6.jpeg", hoverImg: "/images/products/item-7.jpeg" },
 ];
 
 const BRAND_CARDS = [
-  { brand: "Mirle Atelier", offer: "Up to 15% Off", img: "/images/products/item-2.jpeg", cat: "Fashion" },
-  { brand: "Maison Valerius", offer: "Limited Edition", img: "/images/products/item-3.jpeg", cat: "Watches" },
-  { brand: "Mirle Parfums", offer: "Up to 20% Off", img: "/images/products/item-5.jpeg", cat: "Fragrances" },
-  { brand: "House of Noor", offer: "New Season", img: "/images/products/item-9.jpeg", cat: "Fashion" },
+  { brand: "Mirle Atelier", offer: "Up to 15% Off", img: "/images/products/item-2.jpeg", hoverImg: "/images/products/item-1.jpeg", cat: "Fashion" },
+  { brand: "Maison Valerius", offer: "Limited Edition", img: "/images/products/item-3.jpeg", hoverImg: "/images/products/item-4.jpeg", cat: "Watches" },
+  { brand: "Mirle Parfums", offer: "Up to 20% Off", img: "/images/products/item-5.jpeg", hoverImg: "/images/products/item-6.jpeg", cat: "Fragrances" },
+  { brand: "House of Noor", offer: "New Season", img: "/images/products/item-9.jpeg", hoverImg: "/images/products/item-10.jpeg", cat: "Fashion" },
 ];
 
 const VIDEO_SHOWCASE = [
@@ -160,12 +160,17 @@ function MirleStorefront() {
               >
                 <div
                   onClick={() => jumpToCategory(c.name)}
-                  className="w-full aspect-square rounded-xl overflow-hidden mb-3 bg-[#FAF3E0]"
+                  className="relative w-full aspect-square rounded-xl overflow-hidden mb-3 bg-[#FAF3E0]"
                 >
                   <img
                     src={c.img}
                     alt={c.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:opacity-0 group-hover:scale-105"
+                  />
+                  <img
+                    src={c.hoverImg}
+                    alt={`${c.name} alternate`}
+                    className="absolute inset-0 w-full h-full object-cover opacity-0 scale-100 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105"
                   />
                 </div>
                 <p className="text-sm font-bold text-[#111111]">{c.name}</p>
@@ -303,11 +308,16 @@ function MirleStorefront() {
                 className="group cursor-pointer bg-[#F5E9C9] rounded-xl overflow-hidden border border-[#D4AF37]/30 hover:border-[#B5891B] transition-all"
               >
                 <div onClick={() => jumpToCategory(b.cat)}>
-                  <div className="aspect-[4/3] overflow-hidden">
+                  <div className="relative aspect-[4/3] overflow-hidden">
                     <img
                       src={b.img}
                       alt={b.brand}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover transition-all duration-700 ease-out group-hover:opacity-0 group-hover:scale-105"
+                    />
+                    <img
+                      src={b.hoverImg}
+                      alt={`${b.brand} alternate`}
+                      className="absolute inset-0 w-full h-full object-cover opacity-0 scale-100 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-3.5 text-center">
