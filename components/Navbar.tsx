@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -101,12 +102,12 @@ export function Navbar({
 
       {/* Main Nav */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-        <a
-          href="#"
-          className="font-[family-name:var(--font-syne)] text-2xl sm:text-[26px] font-extrabold tracking-tight uppercase text-[#111111] shrink-0"
+        <Link
+          href="/"
+          className="font-[family-name:var(--font-syne)] text-2xl sm:text-[26px] font-extrabold tracking-tight uppercase text-[#111111] hover:text-[#9A7314] transition-colors shrink-0"
         >
           MIRLE
-        </a>
+        </Link>
 
         {/* Category Links with Mega-Menu Trigger */}
         <nav className="hidden lg:flex items-center gap-6">
