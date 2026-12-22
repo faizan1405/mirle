@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState, useMemo } from "react";
+import React, { Suspense, useState, useMemo, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, SlidersHorizontal, Sparkles } from "lucide-react";
@@ -10,6 +10,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { ProductCard } from "@/components/ProductCard";
 import { WordReveal, TextReveal } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
+import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig } from "@/lib/siteConfig";
 
 const CATEGORY_BANNERS: Record<
   string,
@@ -48,9 +49,14 @@ const CATEGORY_BANNERS: Record<
 };
 
 function CategoryPageContent() {
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const params = useParams();
   const router = useRouter();
   const rawSlug = typeof params?.slug === "string" ? params.slug : "all";
+
+  useEffect(() => {
+    setSiteConfig(loadSiteConfig());
+  }, []);
 
   const matchedCategory =
     CATEGORIES.find((c) => c.name.toLowerCase() === rawSlug.toLowerCase())
@@ -112,7 +118,10 @@ function CategoryPageContent() {
 
         {/* DEDICATED CATEGORY AI-GENERATED BANNER */}
         {(() => {
-          const banner = CATEGORY_BANNERS[matchedCategory] || CATEGORY_BANNERS.All;
+          const banner =
+            siteConfig.categoryBanners[matchedCategory] ||
+            CATEGORY_BANNERS[matchedCategory] ||
+            CATEGORY_BANNERS.All;
           return (
             <section className="relative w-full h-60 sm:h-80 rounded-2xl overflow-hidden bg-[#1A1612] mb-10 shadow-md border border-[#D4AF37]/40">
               <img

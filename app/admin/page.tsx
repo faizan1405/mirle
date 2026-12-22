@@ -19,8 +19,18 @@ import {
   CheckCircle2,
   Menu,
   X,
+  Image as ImageIcon,
+  Film,
+  RotateCcw,
 } from "lucide-react";
 import { PRODUCTS, Product, CATEGORIES, formatINR } from "@/lib/data";
+import {
+  DEFAULT_SITE_CONFIG,
+  SiteConfig,
+  loadSiteConfig,
+  saveSiteConfig,
+  resetSiteConfig,
+} from "@/lib/siteConfig";
 
 type AdminSection =
   | "dashboard"
@@ -28,6 +38,7 @@ type AdminSection =
   | "categories"
   | "customers"
   | "orders"
+  | "banners"
   | "settings";
 
 interface AdminProduct extends Product {
@@ -188,6 +199,37 @@ export default function AdminPage() {
   );
   const [settingsSaved, setSettingsSaved] = useState(false);
 
+  // Banners & Videos State
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(() =>
+    loadSiteConfig()
+  );
+  const [mediaSaved, setMediaSaved] = useState(false);
+
+  const handleImageUpload = (
+    file: File | undefined,
+    onDone: (dataUrl: string) => void
+  ) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") onDone(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveMedia = () => {
+    saveSiteConfig(siteConfig);
+    setMediaSaved(true);
+    setTimeout(() => setMediaSaved(false), 3000);
+  };
+
+  const handleResetMedia = () => {
+    const fresh = resetSiteConfig();
+    setSiteConfig(fresh);
+    setMediaSaved(true);
+    setTimeout(() => setMediaSaved(false), 2500);
+  };
+
   const navItems: {
     id: AdminSection;
     label: string;
@@ -198,6 +240,7 @@ export default function AdminPage() {
     { id: "categories", label: "Categories", icon: Tags },
     { id: "customers", label: "Customers", icon: Users },
     { id: "orders", label: "Orders", icon: ShoppingCart },
+    { id: "banners", label: "Banners & Videos", icon: Film },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -901,6 +944,386 @@ export default function AdminPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {/* 6. BANNERS & VIDEOS MANAGEMENT SECTION */}
+          {section === "banners" && (
+            <div className="space-y-8">
+              {/* Top Action Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-2xl border border-black/8 p-5">
+                <div>
+                  <h2 className="font-[family-name:var(--font-syne)] text-lg font-extrabold uppercase flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-[#B5891B]" />
+                    Banners &amp; Video Manager
+                  </h2>
+                  <p className="text-xs text-black/55 mt-0.5">
+                    Update hero banner, campaign film, video reels, and all category banners live.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  {mediaSaved && (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                      <CheckCircle2 className="w-4 h-4" /> Saved!
+                    </span>
+                  )}
+                  <button
+                    onClick={handleResetMedia}
+                    className="px-4 py-2 rounded-lg border border-black/15 text-xs font-bold uppercase tracking-wider hover:bg-black/5 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset
+                  </button>
+                  <button
+                    onClick={handleSaveMedia}
+                    className="px-5 py-2 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              </div>
+
+              {/* A. Promo Strip & Hero Banner */}
+              <div className="bg-white rounded-2xl border border-black/8 p-6 space-y-5">
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-extrabold uppercase text-[#B5891B]">
+                  1. Top Promo Strip &amp; Hero Banner
+                </h3>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                    Festive Promo Strip Text
+                  </label>
+                  <input
+                    type="text"
+                    value={siteConfig.promoStripText}
+                    onChange={(e) =>
+                      setSiteConfig({ ...siteConfig, promoStripText: e.target.value })
+                    }
+                    className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                  <div className="lg:col-span-5">
+                    <div className="aspect-[16/9] rounded-xl overflow-hidden bg-[#FAF7F0] border border-black/10 mb-2">
+                      <img
+                        src={siteConfig.hero.img}
+                        alt="Hero Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <label className="block text-[11px] font-bold uppercase text-black/60 mb-1">
+                      Upload New Hero Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) =>
+                        handleImageUpload(e.target.files?.[0], (url) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            hero: { ...siteConfig.hero, img: url },
+                          })
+                        )
+                      }
+                      className="text-xs w-full"
+                    />
+                  </div>
+                  <div className="lg:col-span-7 space-y-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                        Hero Image URL
+                      </label>
+                      <input
+                        type="text"
+                        value={siteConfig.hero.img}
+                        onChange={(e) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            hero: { ...siteConfig.hero, img: e.target.value },
+                          })
+                        }
+                        className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                          Hero Badge
+                        </label>
+                        <input
+                          type="text"
+                          value={siteConfig.hero.badge}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              hero: { ...siteConfig.hero, badge: e.target.value },
+                            })
+                          }
+                          className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                          Hero Headline
+                        </label>
+                        <input
+                          type="text"
+                          value={siteConfig.hero.headline}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              hero: { ...siteConfig.hero, headline: e.target.value },
+                            })
+                          }
+                          className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                        Hero Subtitle
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={siteConfig.hero.subtitle}
+                        onChange={(e) =>
+                          setSiteConfig({
+                            ...siteConfig,
+                            hero: { ...siteConfig.hero, subtitle: e.target.value },
+                          })
+                        }
+                        className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* B. Campaign Film / Video Banner */}
+              <div className="bg-white rounded-2xl border border-black/8 p-6 space-y-4">
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-extrabold uppercase text-[#B5891B]">
+                  2. Campaign Video Banner (&quot;Discover The New Line-Up&quot;)
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                      Video File URL (MP4 / WebM)
+                    </label>
+                    <input
+                      type="text"
+                      value={siteConfig.campaignBanner.videoUrl || ""}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          campaignBanner: {
+                            ...siteConfig.campaignBanner,
+                            videoUrl: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="https://.../campaign.mp4 (optional)"
+                      className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                      Poster Image URL
+                    </label>
+                    <input
+                      type="text"
+                      value={siteConfig.campaignBanner.img}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          campaignBanner: {
+                            ...siteConfig.campaignBanner,
+                            img: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                      Campaign Title
+                    </label>
+                    <input
+                      type="text"
+                      value={siteConfig.campaignBanner.title}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          campaignBanner: {
+                            ...siteConfig.campaignBanner,
+                            title: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1">
+                      CTA Button Label
+                    </label>
+                    <input
+                      type="text"
+                      value={siteConfig.campaignBanner.ctaLabel}
+                      onChange={(e) =>
+                        setSiteConfig({
+                          ...siteConfig,
+                          campaignBanner: {
+                            ...siteConfig.campaignBanner,
+                            ctaLabel: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* C. Watch & Shop Video Reels */}
+              <div className="bg-white rounded-2xl border border-black/8 p-6 space-y-4">
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-extrabold uppercase text-[#B5891B]">
+                  3. Watch &amp; Shop Video Reels
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {siteConfig.videoReels.map((reel, idx) => (
+                    <div
+                      key={reel.id}
+                      className="border border-black/10 rounded-xl p-4 space-y-2.5 bg-[#FAF8F5]"
+                    >
+                      <p className="text-xs font-extrabold uppercase text-black/60">
+                        Reel #{idx + 1}
+                      </p>
+                      <input
+                        type="text"
+                        value={reel.title}
+                        onChange={(e) => {
+                          const updated = [...siteConfig.videoReels];
+                          updated[idx] = { ...reel, title: e.target.value };
+                          setSiteConfig({ ...siteConfig, videoReels: updated });
+                        }}
+                        placeholder="Title"
+                        className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-sm"
+                      />
+                      <input
+                        type="text"
+                        value={reel.tag}
+                        onChange={(e) => {
+                          const updated = [...siteConfig.videoReels];
+                          updated[idx] = { ...reel, tag: e.target.value };
+                          setSiteConfig({ ...siteConfig, videoReels: updated });
+                        }}
+                        placeholder="Tag"
+                        className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={reel.videoUrl || ""}
+                        onChange={(e) => {
+                          const updated = [...siteConfig.videoReels];
+                          updated[idx] = { ...reel, videoUrl: e.target.value };
+                          setSiteConfig({ ...siteConfig, videoReels: updated });
+                        }}
+                        placeholder="Video MP4 URL (optional)"
+                        className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={reel.img}
+                        onChange={(e) => {
+                          const updated = [...siteConfig.videoReels];
+                          updated[idx] = { ...reel, img: e.target.value };
+                          setSiteConfig({ ...siteConfig, videoReels: updated });
+                        }}
+                        placeholder="Poster Image URL"
+                        className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* D. Category Page Banners */}
+              <div className="bg-white rounded-2xl border border-black/8 p-6 space-y-4">
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-extrabold uppercase text-[#B5891B]">
+                  4. Category Page Banners
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {Object.entries(siteConfig.categoryBanners).map(
+                    ([catKey, catBanner]) => (
+                      <div
+                        key={catKey}
+                        className="border border-black/10 rounded-xl p-4 space-y-3 bg-[#FAF8F5]"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-extrabold uppercase">
+                            {catKey} Banner
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) =>
+                              handleImageUpload(e.target.files?.[0], (url) =>
+                                setSiteConfig({
+                                  ...siteConfig,
+                                  categoryBanners: {
+                                    ...siteConfig.categoryBanners,
+                                    [catKey]: { ...catBanner, img: url },
+                                  },
+                                })
+                              )
+                            }
+                            className="text-[11px] max-w-[170px]"
+                          />
+                        </div>
+                        <div className="aspect-[16/7] rounded-lg overflow-hidden bg-black/10">
+                          <img
+                            src={catBanner.img}
+                            alt={catKey}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={catBanner.img}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              categoryBanners: {
+                                ...siteConfig.categoryBanners,
+                                [catKey]: { ...catBanner, img: e.target.value },
+                              },
+                            })
+                          }
+                          placeholder="Banner Image URL"
+                          className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={catBanner.tagline}
+                          onChange={(e) =>
+                            setSiteConfig({
+                              ...siteConfig,
+                              categoryBanners: {
+                                ...siteConfig.categoryBanners,
+                                [catKey]: { ...catBanner, tagline: e.target.value },
+                              },
+                            })
+                          }
+                          placeholder="Tagline"
+                          className="w-full bg-white border border-black/15 rounded-lg px-3 py-1.5 text-xs"
+                        />
+                      </div>
+                    )
+                  )}
+                </div>
               </div>
             </div>
           )}

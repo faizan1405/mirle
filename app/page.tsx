@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -23,6 +23,7 @@ import {
   EditorialMarquee,
 } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
+import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig } from "@/lib/siteConfig";
 
 const HERO_CARDS = [
   {
@@ -137,7 +138,12 @@ const VIDEO_SHOWCASE = [
 ];
 
 function MirleStorefront() {
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [activeCategory, setActiveCategory] = useState<string>("All");
+
+  useEffect(() => {
+    setSiteConfig(loadSiteConfig());
+  }, []);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"popularity" | "price-asc" | "price-desc">(
     "popularity"
@@ -193,7 +199,7 @@ function MirleStorefront() {
       {/* 1. NYKAA-STYLE NARROW FESTIVE/LUXE PROMO STRIP */}
       <div className="bg-gradient-to-r from-[#F5E9C9] via-[#EFE0B5] to-[#F5E9C9] border-b border-[#D4AF37]/30 py-2 px-4 text-center">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#9A7314]">
-          HELLO, GOLDEN LUXE SEASON! — Extra 10% Instant Savings via Razorpay &amp; Free Express Shipping
+          {siteConfig.promoStripText}
         </p>
       </div>
 
@@ -201,7 +207,7 @@ function MirleStorefront() {
         {/* 2. PRIMARY HERO PHOTO BANNER */}
         <section className="relative w-full h-[64vh] min-h-[440px] max-h-[680px] overflow-hidden bg-[#1A1612]">
           <motion.img
-            src="/images/mirle-banner.jpg"
+            src={siteConfig.hero.img}
             alt="Mirle Signature Collection"
             initial={{ scale: 1.07, opacity: 0.9 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -214,18 +220,17 @@ function MirleStorefront() {
             <TextReveal delay={0.1}>
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B5891B] text-white text-[11px] font-bold uppercase tracking-[0.2em] mb-4">
                 <Sparkles className="w-3.5 h-3.5" />
-                Mirle Luxe Edit 2026
+                {siteConfig.hero.badge}
               </span>
             </TextReveal>
 
             <h1 className="font-[family-name:var(--font-syne)] text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-white leading-[1.02] max-w-3xl">
-              <WordReveal text="RADIANCE, CRAFTED FOR YOU." delay={0.15} />
+              <WordReveal text={siteConfig.hero.headline} delay={0.15} />
             </h1>
 
             <TextReveal delay={0.4}>
               <p className="mt-4 text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
-                Discover Mirle&apos;s curated world of tailored silk fashion,
-                Swiss horology, and signature oud fragrances.
+                {siteConfig.hero.subtitle}
               </p>
             </TextReveal>
 
@@ -405,29 +410,41 @@ function MirleStorefront() {
         <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-8">
           <div className="relative rounded-2xl overflow-hidden bg-[#111111] border border-[#D4AF37]/40">
             <div className="relative h-64 sm:h-80 overflow-hidden">
-              <motion.img
-                src="/images/products/item-5.jpeg"
-                alt="Discover The New Line-Up"
-                animate={{ scale: [1, 1.06, 1] }}
-                transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full h-full object-cover opacity-80"
-              />
+              {siteConfig.campaignBanner.videoUrl ? (
+                <video
+                  src={siteConfig.campaignBanner.videoUrl}
+                  poster={siteConfig.campaignBanner.img}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover opacity-85"
+                />
+              ) : (
+                <motion.img
+                  src={siteConfig.campaignBanner.img}
+                  alt={siteConfig.campaignBanner.title}
+                  animate={{ scale: [1, 1.06, 1] }}
+                  transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-full h-full object-cover opacity-80"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20" />
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-white">
                 <span className="w-14 h-14 rounded-full bg-[#B5891B]/95 flex items-center justify-center mb-3 shadow-xl">
                   <Play className="w-6 h-6 fill-white ml-0.5" />
                 </span>
                 <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#F3D778]">
-                  Campaign Film
+                  {siteConfig.campaignBanner.tag}
                 </p>
                 <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-extrabold uppercase mt-1">
-                  Discover The New Line-Up
+                  {siteConfig.campaignBanner.title}
                 </h2>
                 <button
                   onClick={() => jumpToCategory("Fragrances")}
                   className="mt-4 px-6 py-2.5 rounded-full bg-white text-[#111111] text-xs font-bold uppercase tracking-wider hover:bg-[#FAF3E0] cursor-pointer"
                 >
-                  Shop Oud Imperial
+                  {siteConfig.campaignBanner.ctaLabel}
                 </button>
               </div>
             </div>
@@ -613,9 +630,9 @@ function MirleStorefront() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
-            {VIDEO_SHOWCASE.map((v, idx) => (
+            {siteConfig.videoReels.map((v, idx) => (
               <FadeUp
-                key={v.title}
+                key={v.id}
                 delay={idx * 0.08}
                 className="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111111] cursor-pointer"
               >
@@ -623,11 +640,23 @@ function MirleStorefront() {
                   onClick={() => jumpToCategory(v.cat)}
                   className="w-full h-full"
                 >
-                  <img
-                    src={v.img}
-                    alt={v.title}
-                    className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
-                  />
+                  {v.videoUrl ? (
+                    <video
+                      src={v.videoUrl}
+                      poster={v.img}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover opacity-85"
+                    />
+                  ) : (
+                    <img
+                      src={v.img}
+                      alt={v.title}
+                      className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors" />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <span className="w-12 h-12 rounded-full bg-[#B5891B]/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
