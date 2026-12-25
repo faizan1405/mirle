@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -22,6 +22,10 @@ import {
   Image as ImageIcon,
   Film,
   RotateCcw,
+  Lock,
+  LogOut,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { PRODUCTS, Product, CATEGORIES, formatINR } from "@/lib/data";
 import {
@@ -158,7 +162,54 @@ const INITIAL_CATEGORIES: CategoryItem[] = CATEGORIES.filter(
 }));
 
 export default function AdminPage() {
+  const [authChecking, setAuthChecking] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+
   const [section, setSection] = useState<AdminSection>("dashboard");
+
+  useEffect(() => {
+    fetch("/api/admin/session")
+      .then((r) => r.json())
+      .then((d) => {
+        setIsAuthenticated(Boolean(d.authenticated));
+      })
+      .catch(() => setIsAuthenticated(false))
+      .finally(() => setAuthChecking(false));
+  }, []);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    setLoginLoading(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+      const data = await res.json();
+      if (res.ok && data.authenticated) {
+        setIsAuthenticated(true);
+      } else {
+        setLoginError(data.error || "Invalid email or password");
+      }
+    } catch {
+      setLoginError("Unable to reach login server");
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setIsAuthenticated(false);
+    setLoginPassword("");
+  };
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Live States
@@ -328,6 +379,102 @@ export default function AdminPage() {
     );
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF3E0] text-[#111111]">
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#9A7314]">
+          Verifying Mirle Admin Session...
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF3E0] px-4 text-[#111111]">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-[#D4AF37]/40 p-7 sm:p-9 shadow-xl">
+          <div className="text-center mb-7">
+            <div className="w-12 h-12 rounded-full bg-[#111111] text-[#F3D778] flex items-center justify-center mx-auto mb-3">
+              <Lock className="w-5 h-5" />
+            </div>
+            <h1 className="font-[family-name:var(--font-syne)] text-2xl font-extrabold uppercase tracking-tight">
+              MIRLE ADMIN
+            </h1>
+            <p className="text-xs text-black/55 mt-1">
+              Sign in with your administrator email and password.
+            </p>
+          </div>
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@mirle.in"
+                className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-[#B5891B]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-black/45 hover:text-black cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {loginError && (
+              <p className="text-xs font-semibold text-red-600">{loginError}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loginLoading}
+              className="w-full py-3 rounded-lg bg-[#111111] hover:bg-[#B5891B] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              {loginLoading ? "Signing In..." : "Sign In to Admin"}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-black/10 text-center">
+            <Link
+              href="/"
+              className="text-xs font-semibold text-black/60 hover:text-[#B5891B] inline-flex items-center gap-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Storefront
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-[#FAF8F5] text-[#111111]">
       {/* SIDEBAR (Desktop) */}
@@ -359,7 +506,7 @@ export default function AdminPage() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-white/10 space-y-2">
           <Link
             href="/"
             className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold uppercase tracking-wider text-[#F3D778] transition-colors"
@@ -367,6 +514,13 @@ export default function AdminPage() {
             <ArrowLeft className="w-4 h-4" />
             Back to Storefront
           </Link>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-white/15 hover:bg-red-500/20 text-xs font-bold uppercase tracking-wider text-white/75 hover:text-white transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Logout
+          </button>
         </div>
       </aside>
 
