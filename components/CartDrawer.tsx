@@ -52,26 +52,36 @@ export function CartDrawer() {
 
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "razorpay">("cod");
   const [processing, setProcessing] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<{
     id: string;
+    orderId?: string;
+    amount: number;
     method: string;
     note?: string;
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const finishOrder = (id: string, method: string, note?: string) => {
-    setConfirmedOrder({ id, method, note });
-    setTimeout(() => {
-      clearCart();
-      setConfirmedOrder(null);
-      closeCart();
-    }, 2800);
+  const finishOrder = (
+    id: string,
+    method: string,
+    amountPaid: number,
+    orderId?: string,
+    note?: string
+  ) => {
+    setConfirmedOrder({ id, orderId, amount: amountPaid, method, note });
+    clearCart();
   };
 
   const handleCheckout = async () => {
     setErrorMsg(null);
+    const currentAmount = subtotal;
     if (paymentMethod === "cod") {
-      finishOrder(`MRL-${Math.floor(1000 + Math.random() * 9000)}`, "Cash on Delivery");
+      finishOrder(
+        `MRL-${Math.floor(1000 + Math.random() * 9000)}`,
+        "Cash on Delivery",
+        currentAmount
+      );
       return;
     }
 
@@ -81,7 +91,7 @@ export function CartDrawer() {
       const res = await fetch("/api/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: subtotal }),
+        body: JSON.stringify({ amount: currentAmount }),
       });
       const data = await res.json();
 
@@ -92,12 +102,13 @@ export function CartDrawer() {
       }
 
       if (!data.configured) {
-        // Keys not added yet — show clear demo confirmation
         setProcessing(false);
         finishOrder(
           `MRL-RZP-${Math.floor(1000 + Math.random() * 9000)}`,
           "Razorpay (Test Mode)",
-          "Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Vercel to enable live popup."
+          currentAmount,
+          undefined,
+          "Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in environment variables for live popup."
         );
         return;
       }
@@ -117,28 +128,50 @@ export function CartDrawer() {
         description: `Mirle Order (${totalItems} items)`,
         order_id: data.orderId,
         theme: { color: "#B5891B" },
+        modal: {
+          ondismiss: () => {
+            setProcessing(false);
+          },
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
-          const verifyRes = await fetch("/api/razorpay/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(response),
-          });
-          const verifyData = await verifyRes.json();
-          if (verifyData.verified) {
-            finishOrder(response.razorpay_payment_id, "Razorpay Online");
-          } else {
-            setErrorMsg("Payment verification failed. Please contact support.");
+          setVerifying(true);
+          setErrorMsg(null);
+          try {
+            const verifyRes = await fetch("/api/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyRes.ok && verifyData.verified) {
+              finishOrder(
+                response.razorpay_payment_id,
+                "Razorpay Verified",
+                currentAmount,
+                response.razorpay_order_id,
+                "Your payment has been cryptographically verified and your order is confirmed."
+              );
+            } else {
+              setErrorMsg(
+                verifyData.error ||
+                  "Payment signature verification failed. Please contact support."
+              );
+            }
+          } catch {
+            setErrorMsg("Network error while verifying payment.");
+          } finally {
+            setVerifying(false);
+            setProcessing(false);
           }
         },
       });
       rzp.open();
     } catch {
       setErrorMsg("Network error while initializing payment.");
-    } finally {
       setProcessing(false);
     }
   };
@@ -181,19 +214,65 @@ export function CartDrawer() {
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              {confirmedOrder ? (
+              {verifying ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
-                  <CheckCircle2 className="w-14 h-14 text-emerald-600 mb-4" />
-                  <h3 className="font-[family-name:var(--font-syne)] text-xl font-bold mb-1">
-                    Order Confirmed
+                  <Loader2 className="w-12 h-12 text-[#B5891B] animate-spin mb-4" />
+                  <h3 className="font-[family-name:var(--font-syne)] text-lg font-bold mb-1">
+                    Verifying Payment...
                   </h3>
-                  <p className="text-xs font-bold text-[#B5891B] uppercase tracking-wider mb-2">
-                    {confirmedOrder.id} • {confirmedOrder.method}
+                  <p className="text-xs text-black/60">
+                    Confirming signature with Razorpay securely.
                   </p>
-                  <p className="text-sm text-black/60 max-w-xs">
+                </div>
+              ) : confirmedOrder ? (
+                <div className="h-full flex flex-col items-center justify-center text-center py-8">
+                  <CheckCircle2 className="w-16 h-16 text-emerald-600 mb-4" />
+                  <h3 className="font-[family-name:var(--font-syne)] text-xl font-extrabold uppercase mb-1">
+                    {confirmedOrder.method === "Razorpay Verified"
+                      ? "Payment Verified!"
+                      : "Order Confirmed!"}
+                  </h3>
+                  <p className="text-xs font-bold text-[#B5891B] uppercase tracking-wider mb-4">
+                    {confirmedOrder.method} • {formatINR(confirmedOrder.amount)}
+                  </p>
+
+                  <div className="w-full bg-[#FAF8F5] border border-black/10 rounded-xl p-4 text-left text-xs space-y-2 mb-5">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-black/55">Payment / Ref ID:</span>
+                      <span className="font-mono font-bold text-[#111111] break-all">
+                        {confirmedOrder.id}
+                      </span>
+                    </div>
+                    {confirmedOrder.orderId && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-black/55">Razorpay Order ID:</span>
+                        <span className="font-mono font-semibold text-[#111111] break-all">
+                          {confirmedOrder.orderId}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-2">
+                      <span className="text-black/55">Amount:</span>
+                      <span className="font-bold text-emerald-700">
+                        {formatINR(confirmedOrder.amount)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-black/60 max-w-xs mb-6">
                     {confirmedOrder.note ||
                       "Thank you for shopping with Mirle. Your curated order is being prepared."}
                   </p>
+
+                  <button
+                    onClick={() => {
+                      setConfirmedOrder(null);
+                      closeCart();
+                    }}
+                    className="w-full py-3 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Continue Shopping
+                  </button>
                 </div>
               ) : items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12">
