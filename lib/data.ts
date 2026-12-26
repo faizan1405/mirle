@@ -144,6 +144,21 @@ export const PRODUCTS: Product[] = [
       "Annual priority access to partner luxury hotels, private cinema lounges, and chauffeur transfers.",
     seller: "Mirle Concierge",
   },
+  {
+    id: "mirle-test-01",
+    name: "Mirle Live Payment Test (₹1)",
+    brand: "Mirle Official",
+    category: "Lifestyle",
+    price: 1,
+    rating: 5.0,
+    reviews: 1,
+    badge: "Test ₹1",
+    image: "/images/products/item-8.jpeg",
+    hoverImage: "/images/products/item-6.jpeg",
+    description:
+      "₹1 live payment verification product for testing Razorpay Checkout.",
+    seller: "Mirle Official",
+  },
 ];
 
 export function formatINR(amount: number): string {
