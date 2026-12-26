@@ -184,6 +184,7 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [categories, setCategories] =
     useState<StoreCategory[]>(INITIAL_CATEGORIES);
   const [search, setSearch] = useState("");
@@ -1364,9 +1365,15 @@ export default function AdminPage() {
                   </thead>
                   <tbody className="divide-y divide-black/6 text-sm">
                     {orders.map((o) => (
-                      <tr key={o.id} className="hover:bg-[#FAF8F5]/70">
+                      <tr
+                        key={o.id}
+                        onClick={() => setSelectedOrder(o)}
+                        className="hover:bg-[#FAF5E8]/70 cursor-pointer transition-colors"
+                      >
                         <td className="py-3.5 px-4">
-                          <p className="font-bold">{o.id}</p>
+                          <p className="font-bold text-[#9A7314] hover:underline">
+                            {o.id}
+                          </p>
                           <p className="text-[11px] text-black/50">{o.date}</p>
                         </td>
                         <td className="py-3.5 px-4">
@@ -1389,7 +1396,10 @@ export default function AdminPage() {
                         <td className="py-3.5 px-4 font-bold">
                           {formatINR(o.total)}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td
+                          className="py-3.5 px-4"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <select
                             value={o.status}
                             onChange={(e) =>
@@ -1417,6 +1427,93 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
+
+              {/* ORDER & CUSTOMER PROFILE POPUP MODAL */}
+              {selectedOrder && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto space-y-5">
+                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/10">
+                      <div>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF5E8] text-[#B5891B] text-[10px] font-bold uppercase tracking-wider">
+                          {selectedOrder.id} • {selectedOrder.date}
+                        </span>
+                        <h2 className="font-[family-name:var(--font-syne)] text-xl font-extrabold uppercase mt-1.5">
+                          {selectedOrder.customer}
+                        </h2>
+                        <p className="text-xs text-black/60 mt-0.5">
+                          {selectedOrder.email || "No email"} •{" "}
+                          {selectedOrder.phone || "No phone"}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setSelectedOrder(null)}
+                        aria-label="Close order details"
+                        className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="bg-[#FAF8F5] rounded-xl p-4 border border-black/8 space-y-2 text-xs">
+                      <p>
+                        <strong>Purchased Item(s):</strong>{" "}
+                        <span className="text-sm font-bold text-[#111111]">
+                          {selectedOrder.item}
+                        </span>
+                      </p>
+                      <p>
+                        <strong>Delivery Address:</strong>{" "}
+                        {selectedOrder.address || "N/A"}
+                      </p>
+                      <p>
+                        <strong>Payment Method:</strong>{" "}
+                        {selectedOrder.paymentMethod || "Online"}
+                      </p>
+                      <p>
+                        <strong>Total Amount:</strong>{" "}
+                        <span className="font-extrabold text-[#B5891B] text-sm">
+                          {formatINR(selectedOrder.total)}
+                        </span>
+                      </p>
+                      <p>
+                        <strong>Current Status:</strong> {selectedOrder.status}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const match = customers.find(
+                            (c) =>
+                              (selectedOrder.email &&
+                                c.email.toLowerCase() ===
+                                  selectedOrder.email.toLowerCase()) ||
+                              (selectedOrder.phone &&
+                                c.phone === selectedOrder.phone) ||
+                              c.name.toLowerCase() ===
+                                selectedOrder.customer.toLowerCase()
+                          );
+                          setSelectedOrder(null);
+                          if (match) {
+                            setSelectedCustomer(match);
+                          }
+                        }}
+                        className="flex-1 py-2.5 px-4 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                      >
+                        Open Full Customer Profile
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(null)}
+                        className="py-2.5 px-4 rounded-lg border border-black/15 text-xs font-bold uppercase cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
