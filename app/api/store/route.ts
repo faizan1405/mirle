@@ -62,6 +62,7 @@ async function readStore(): Promise<StoreData> {
   }
   if (memoryStore) return memoryStore;
   memoryStore = getDefaultStore();
+  await writeStore(memoryStore);
   return memoryStore;
 }
 

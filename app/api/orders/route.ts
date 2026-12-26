@@ -40,33 +40,8 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 
 const DEFAULT_ORDERS: OrdersStore = {
-  orders: [
-    {
-      id: "MRL-9042",
-      customer: "Aarav Mehta",
-      email: "aarav.mehta@example.com",
-      phone: "+91 98201 44510",
-      address: "Bandra West, Mumbai - 400050",
-      item: "Sovereign Chronograph 41mm",
-      itemsCount: 1,
-      total: 125000,
-      paymentMethod: "Razorpay Verified",
-      status: "Delivered",
-      date: "17 Dec 2026",
-    },
-  ],
-  customers: [
-    {
-      id: "CUST-01",
-      name: "Aarav Mehta",
-      email: "aarav.mehta@example.com",
-      phone: "+91 98201 44510",
-      city: "Mumbai",
-      orders: 1,
-      spent: 125000,
-      tier: "VIP Luxe",
-    },
-  ],
+  orders: [],
+  customers: [],
 };
 
 let memoryOrders: OrdersStore | null = null;
@@ -214,4 +189,10 @@ export async function PATCH(req: NextRequest) {
       { status: 400 }
     );
   }
+}
+
+export async function DELETE() {
+  const empty: OrdersStore = { orders: [], customers: [] };
+  await writeOrders(empty);
+  return NextResponse.json({ ok: true, cleared: true });
 }

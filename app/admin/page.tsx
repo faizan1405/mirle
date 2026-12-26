@@ -92,83 +92,9 @@ interface CouponItem {
   active: boolean;
 }
 
-const INITIAL_ORDERS: Order[] = [
-  {
-    id: "MRL-9042",
-    customer: "Aarav Mehta",
-    item: "Sovereign Chronograph 41mm",
-    total: 125000,
-    status: "Delivered",
-    date: "17 Dec 2026",
-  },
-  {
-    id: "MRL-9041",
-    customer: "Zoya Khan",
-    item: "Oud Imperial Extrait 100ml",
-    total: 18900,
-    status: "Shipped",
-    date: "17 Dec 2026",
-  },
-  {
-    id: "MRL-9040",
-    customer: "Kabir Malhotra",
-    item: "Aurelia Silk Trench Coat",
-    total: 48500,
-    status: "Processing",
-    date: "16 Dec 2026",
-  },
-  {
-    id: "MRL-9039",
-    customer: "Nisha Verma",
-    item: "Royal Emerald Velvet Gown",
-    total: 62000,
-    status: "Delivered",
-    date: "15 Dec 2026",
-  },
-];
+const INITIAL_ORDERS: Order[] = [];
 
-const INITIAL_CUSTOMERS: Customer[] = [
-  {
-    id: "CUST-01",
-    name: "Aarav Mehta",
-    email: "aarav.mehta@example.com",
-    phone: "+91 98201 44510",
-    city: "Mumbai",
-    orders: 6,
-    spent: 284000,
-    tier: "VIP Luxe",
-  },
-  {
-    id: "CUST-02",
-    name: "Zoya Khan",
-    email: "zoya.k@example.com",
-    phone: "+91 98112 77320",
-    city: "New Delhi",
-    orders: 4,
-    spent: 96400,
-    tier: "Gold",
-  },
-  {
-    id: "CUST-03",
-    name: "Kabir Malhotra",
-    email: "kabir.m@example.com",
-    phone: "+91 99001 33219",
-    city: "Bengaluru",
-    orders: 3,
-    spent: 112500,
-    tier: "Gold",
-  },
-  {
-    id: "CUST-04",
-    name: "Nisha Verma",
-    email: "nisha.verma@example.com",
-    phone: "+91 97654 11890",
-    city: "Hyderabad",
-    orders: 2,
-    spent: 76500,
-    tier: "Member",
-  },
-];
+const INITIAL_CUSTOMERS: Customer[] = [];
 
 const INITIAL_CATEGORIES: StoreCategory[] = CATEGORIES.filter(
   (c) => c.name !== "All"
@@ -790,9 +716,11 @@ export default function AdminPage() {
                     <span>Total Revenue</span>
                     <IndianRupee className="w-4 h-4 text-[#B5891B]" />
                   </div>
-                  <p className="text-2xl font-extrabold mt-2">₹14,82,400</p>
-                  <p className="text-xs text-emerald-600 font-semibold mt-1 inline-flex items-center gap-1">
-                    <TrendingUp className="w-3.5 h-3.5" /> +18.4% this month
+                  <p className="text-2xl font-extrabold mt-2">
+                    {formatINR(orders.reduce((sum, o) => sum + o.total, 0))}
+                  </p>
+                  <p className="text-xs text-black/50 mt-1">
+                    Live from {orders.length} order(s)
                   </p>
                 </div>
 
@@ -817,8 +745,8 @@ export default function AdminPage() {
                   <p className="text-2xl font-extrabold mt-2">
                     {customers.length}
                   </p>
-                  <p className="text-xs text-emerald-600 font-semibold mt-1">
-                    VIP Luxe Members
+                  <p className="text-xs text-black/50 mt-1">
+                    Registered &amp; Checkout buyers
                   </p>
                 </div>
 
@@ -828,9 +756,9 @@ export default function AdminPage() {
                     <ShoppingCart className="w-4 h-4 text-[#B5891B]" />
                   </div>
                   <p className="text-2xl font-extrabold mt-2">
-                    {orders.length + 138}
+                    {orders.length}
                   </p>
-                  <p className="text-xs text-black/50 mt-1">+12 new today</p>
+                  <p className="text-xs text-black/50 mt-1">Synced with MySQL</p>
                 </div>
               </div>
 
