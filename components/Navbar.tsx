@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown, User, LogOut } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCustomer } from "@/context/CustomerContext";
 import { CATEGORIES } from "@/lib/data";
 import { fetchLiveStore } from "@/lib/storeClient";
 
@@ -69,6 +70,7 @@ export function Navbar({
 }: NavbarProps) {
   const router = useRouter();
   const { totalItems, openCart } = useCart();
+  const { customer, openSignIn, signOut } = useCustomer();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
   const [navCategories, setNavCategories] = useState<
@@ -172,6 +174,29 @@ export function Navbar({
               </button>
             )}
           </div>
+
+          {customer ? (
+            <div className="hidden sm:flex items-center gap-2 bg-[#F5E9C9] border border-[#D4AF37]/40 rounded-full px-3 py-1.5 text-xs font-bold shrink-0">
+              <User className="w-3.5 h-3.5 text-[#9A7314]" />
+              <span className="max-w-[90px] truncate">{customer.name.split(" ")[0]}</span>
+              <button
+                onClick={signOut}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="text-black/45 hover:text-red-600 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={openSignIn}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+            >
+              <User className="w-3.5 h-3.5" />
+              Sign In
+            </button>
+          )}
 
           <button
             onClick={openCart}

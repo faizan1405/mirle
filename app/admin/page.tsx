@@ -61,8 +61,12 @@ interface AdminProduct extends Product {
 interface Order {
   id: string;
   customer: string;
+  email?: string;
+  phone?: string;
+  address?: string;
   item: string;
   total: number;
+  paymentMethod?: string;
   status: "Delivered" | "Shipped" | "Processing";
   date: string;
 }
@@ -195,6 +199,13 @@ export default function AdminPage() {
       setCategories(store.categories);
     });
     fetchLiveSiteConfig().then((cfg) => setSiteConfig(cfg));
+    fetch("/api/orders", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.orders)) setOrders(d.orders);
+        if (Array.isArray(d.customers)) setCustomers(d.customers);
+      })
+      .catch(() => {});
   }, []);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -235,7 +246,7 @@ export default function AdminPage() {
     }))
   );
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [customers] = useState<Customer[]>(INITIAL_CUSTOMERS);
+  const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
   const [categories, setCategories] =
     useState<StoreCategory[]>(INITIAL_CATEGORIES);
   const [search, setSearch] = useState("");
@@ -459,15 +470,26 @@ export default function AdminPage() {
     await saveLiveStore({ products, categories: nextCategories });
   };
 
-  const cycleOrderStatus = (id: string) => {
+  const cycleOrderStatus = async (id: string) => {
     const nextMap: Record<Order["status"], Order["status"]> = {
       Processing: "Shipped",
       Shipped: "Delivered",
       Delivered: "Processing",
     };
+    const target = orders.find((o) => o.id === id);
+    const nextStatus = target ? nextMap[target.status] : "Processing";
     setOrders((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, status: nextMap[o.status] } : o))
+      prev.map((o) => (o.id === id ? { ...o, status: nextStatus } : o))
     );
+    try {
+      await fetch("/api/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+    } catch {
+      // ignore
+    }
   };
 
   if (authChecking) {
@@ -1194,9 +1216,9 @@ export default function AdminPage() {
                   <thead>
                     <tr className="border-b border-black/10 bg-[#FAF7F0] text-[11px] font-bold uppercase tracking-wider text-black/60">
                       <th className="py-3.5 px-4">Order ID</th>
-                      <th className="py-3.5 px-4">Customer</th>
+                      <th className="py-3.5 px-4">Customer &amp; Address</th>
                       <th className="py-3.5 px-4">Item</th>
-                      <th className="py-3.5 px-4">Date</th>
+                      <th className="py-3.5 px-4">Payment</th>
                       <th className="py-3.5 px-4">Total</th>
                       <th className="py-3.5 px-4">Status (Click to Update)</th>
                     </tr>
@@ -1204,11 +1226,26 @@ export default function AdminPage() {
                   <tbody className="divide-y divide-black/6 text-sm">
                     {orders.map((o) => (
                       <tr key={o.id} className="hover:bg-[#FAF8F5]/70">
-                        <td className="py-3.5 px-4 font-bold">{o.id}</td>
-                        <td className="py-3.5 px-4">{o.customer}</td>
-                        <td className="py-3.5 px-4 text-black/70">{o.item}</td>
-                        <td className="py-3.5 px-4 text-xs text-black/55">
-                          {o.date}
+                        <td className="py-3.5 px-4">
+                          <p className="font-bold">{o.id}</p>
+                          <p className="text-[11px] text-black/50">{o.date}</p>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <p className="font-semibold">{o.customer}</p>
+                          {o.phone && (
+                            <p className="text-xs text-black/60">{o.phone}</p>
+                          )}
+                          {o.address && (
+                            <p className="text-[11px] text-black/50 max-w-[200px] truncate">
+                              {o.address}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-black/75 max-w-[200px]">
+                          {o.item}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs font-semibold text-[#9A7314]">
+                          {o.paymentMethod || "Online"}
                         </td>
                         <td className="py-3.5 px-4 font-bold">
                           {formatINR(o.total)}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -12,8 +12,10 @@ import {
   CreditCard,
   Banknote,
   Loader2,
+  User,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCustomer } from "@/context/CustomerContext";
 import { formatINR } from "@/lib/data";
 
 declare global {
@@ -50,8 +52,25 @@ export function CartDrawer() {
     totalItems,
   } = useCart();
 
+  const { customer, openSignIn } = useCustomer();
+
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "razorpay">("cod");
+  const [custName, setCustName] = useState("");
+  const [custPhone, setCustPhone] = useState("");
+  const [custEmail, setCustEmail] = useState("");
+  const [custAddress, setCustAddress] = useState("");
+  const [custCity, setCustCity] = useState("");
   const [processing, setProcessing] = useState(false);
+
+  useEffect(() => {
+    if (customer) {
+      setCustName((prev) => prev || customer.name);
+      setCustPhone((prev) => prev || customer.phone);
+      setCustEmail((prev) => prev || customer.email);
+      setCustAddress((prev) => prev || customer.address);
+      setCustCity((prev) => prev || customer.city);
+    }
+  }, [customer]);
   const [verifying, setVerifying] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<{
     id: string;
@@ -62,22 +81,52 @@ export function CartDrawer() {
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const finishOrder = (
+  const finishOrder = async (
     id: string,
     method: string,
     amountPaid: number,
     orderId?: string,
     note?: string
   ) => {
+    const itemSummary = items
+      .map((i) => `${i.product.name}${i.quantity > 1 ? ` x${i.quantity}` : ""}`)
+      .join(", ");
+
+    try {
+      await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          customer: custName.trim(),
+          email: custEmail.trim(),
+          phone: custPhone.trim(),
+          address: `${custAddress.trim()}${custCity.trim() ? `, ${custCity.trim()}` : ""}`,
+          city: custCity.trim() || "India",
+          item: itemSummary || "Mirle Order",
+          itemsCount: totalItems,
+          total: amountPaid,
+          paymentMethod: method,
+          paymentId: orderId || id,
+        }),
+      });
+    } catch {
+      // ignore network error on order log
+    }
+
     setConfirmedOrder({ id, orderId, amount: amountPaid, method, note });
     clearCart();
   };
 
   const handleCheckout = async () => {
     setErrorMsg(null);
+    if (!custName.trim() || !custPhone.trim() || !custAddress.trim()) {
+      setErrorMsg("Please enter your Name, Phone Number, and Delivery Address.");
+      return;
+    }
     const currentAmount = subtotal;
     if (paymentMethod === "cod") {
-      finishOrder(
+      await finishOrder(
         `MRL-${Math.floor(1000 + Math.random() * 9000)}`,
         "Cash on Delivery",
         currentAmount
@@ -347,11 +396,68 @@ export function CartDrawer() {
               )}
             </div>
 
-            {/* Footer with Payment Method Selector */}
-            {items.length > 0 && !confirmedOrder && (
-              <div className="px-6 py-5 border-t border-black/10 bg-[#FAFAFA] space-y-4">
+            {/* Footer with Delivery Details & Payment Method Selector */}
+            {items.length > 0 && !confirmedOrder && !verifying && (
+              <div className="px-6 py-4 border-t border-black/10 bg-[#FAFAFA] space-y-3 max-h-[54vh] overflow-y-auto">
+                {/* Delivery Details */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-black/60">
+                      Delivery Details
+                    </p>
+                    {!customer && (
+                      <button
+                        type="button"
+                        onClick={openSignIn}
+                        className="text-[11px] font-bold text-[#B5891B] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <User className="w-3 h-3" /> Sign in with Google
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={custName}
+                      onChange={(e) => setCustName(e.target.value)}
+                      placeholder="Full Name *"
+                      className="bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                    />
+                    <input
+                      type="tel"
+                      value={custPhone}
+                      onChange={(e) => setCustPhone(e.target.value)}
+                      placeholder="Phone Number *"
+                      className="bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                  <input
+                    type="email"
+                    value={custEmail}
+                    onChange={(e) => setCustEmail(e.target.value)}
+                    placeholder="Email Address (for receipt)"
+                    className="w-full bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                  />
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={custAddress}
+                      onChange={(e) => setCustAddress(e.target.value)}
+                      placeholder="Full Delivery Address *"
+                      className="col-span-2 bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                    />
+                    <input
+                      type="text"
+                      value={custCity}
+                      onChange={(e) => setCustCity(e.target.value)}
+                      placeholder="City"
+                      className="bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-black/60 mb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-black/60 mb-1.5">
                     Select Payment Method
                   </p>
                   <div className="grid grid-cols-2 gap-2.5">
