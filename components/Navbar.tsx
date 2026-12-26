@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown, User, LogOut, Heart, Package } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown, User, Heart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -71,7 +71,7 @@ export function Navbar({
 }: NavbarProps) {
   const router = useRouter();
   const { totalItems, openCart } = useCart();
-  const { customer, openSignIn, signOut } = useCustomer();
+  const { customer, openSignIn } = useCustomer();
   const { wishlistIds, openWishlist } = useWishlist();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
@@ -102,25 +102,11 @@ export function Navbar({
       onMouseLeave={() => setHoveredCat(null)}
     >
       {/* Top Luxury Offer Strip */}
-      <div className="bg-[#111111] text-[#F3D778] text-[11px] sm:text-xs font-medium px-4 sm:px-8 py-1.5 flex items-center justify-between">
+      <div className="bg-[#111111] text-[#F3D778] text-[11px] sm:text-xs font-medium px-4 sm:px-8 py-1.5 flex items-center justify-center">
         <span className="inline-flex items-center gap-1.5 truncate">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
           MIRLE LUXE BONANZA — Complimentary Gift &amp; Express Delivery Above ₹15,000
         </span>
-        <div className="hidden sm:flex items-center gap-4 text-white/90 shrink-0">
-          <Link href="/orders" className="hover:text-[#F3D778] transition-colors inline-flex items-center gap-1">
-            <Package className="w-3 h-3" />
-            My Orders
-          </Link>
-          <span>|</span>
-          <a href="#featured" className="hover:text-[#F3D778] transition-colors">
-            Luxe Edits
-          </a>
-          <span>|</span>
-          <a href="#videos" className="hover:text-[#F3D778] transition-colors">
-            Videos
-          </a>
-        </div>
       </div>
 
       {/* Main Nav */}
@@ -183,25 +169,20 @@ export function Navbar({
           </div>
 
           {customer ? (
-            <div className="hidden sm:flex items-center gap-2 bg-[#F5E9C9] border border-[#D4AF37]/40 rounded-full px-3 py-1.5 text-xs font-bold shrink-0">
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-1.5 bg-[#F5E9C9] hover:bg-[#EFE0B5] border border-[#D4AF37]/40 rounded-full px-3 py-1.5 text-xs font-bold shrink-0 transition-colors"
+            >
               <User className="w-3.5 h-3.5 text-[#9A7314]" />
               <span className="max-w-[90px] truncate">{customer.name.split(" ")[0]}</span>
-              <button
-                onClick={signOut}
-                title="Sign Out"
-                aria-label="Sign Out"
-                className="text-black/45 hover:text-red-600 cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            </Link>
           ) : (
             <button
               onClick={openSignIn}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
             >
               <User className="w-3.5 h-3.5" />
-              Sign In
+              <span className="hidden sm:inline">Sign In</span>
             </button>
           )}
 
@@ -294,6 +275,14 @@ export function Navbar({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#D4AF37]/25 bg-[#FAF3E0] px-4 py-3 flex flex-col gap-1.5">
+          <Link
+            href="/profile"
+            onClick={() => setMobileOpen(false)}
+            className="text-left py-2 px-3 rounded-lg text-sm font-bold text-[#9A7314] hover:bg-[#F3E5C0] inline-flex items-center gap-2"
+          >
+            <User className="w-4 h-4" />
+            My Profile &amp; Orders
+          </Link>
           {navCategories.map((cat) => (
             <button
               key={cat.name}
