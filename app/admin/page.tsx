@@ -535,14 +535,10 @@ export default function AdminPage() {
     await saveLiveStore({ products, categories: nextCategories });
   };
 
-  const cycleOrderStatus = async (id: string) => {
-    const nextMap: Record<Order["status"], Order["status"]> = {
-      Processing: "Shipped",
-      Shipped: "Delivered",
-      Delivered: "Processing",
-    };
-    const target = orders.find((o) => o.id === id);
-    const nextStatus = target ? nextMap[target.status] : "Processing";
+  const updateOrderStatus = async (
+    id: string,
+    nextStatus: Order["status"]
+  ) => {
     setOrders((prev) =>
       prev.map((o) => (o.id === id ? { ...o, status: nextStatus } : o))
     );
@@ -1312,7 +1308,7 @@ export default function AdminPage() {
                       <th className="py-3.5 px-4">Item</th>
                       <th className="py-3.5 px-4">Payment</th>
                       <th className="py-3.5 px-4">Total</th>
-                      <th className="py-3.5 px-4">Status (Click to Update)</th>
+                      <th className="py-3.5 px-4">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-black/6 text-sm">
@@ -1343,18 +1339,27 @@ export default function AdminPage() {
                           {formatINR(o.total)}
                         </td>
                         <td className="py-3.5 px-4">
-                          <button
-                            onClick={() => cycleOrderStatus(o.id)}
-                            className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                          <select
+                            value={o.status}
+                            onChange={(e) =>
+                              updateOrderStatus(
+                                o.id,
+                                e.target.value as Order["status"]
+                              )
+                            }
+                            aria-label={`Order status for ${o.id}`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold border outline-none cursor-pointer transition-colors ${
                               o.status === "Delivered"
-                                ? "bg-emerald-100 text-emerald-700"
+                                ? "bg-emerald-50 border-emerald-300 text-emerald-700"
                                 : o.status === "Shipped"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-black/10 text-[#111111]"
+                                ? "bg-amber-50 border-amber-300 text-amber-800"
+                                : "bg-[#FAF5E8] border-[#D4AF37]/50 text-[#111111]"
                             }`}
                           >
-                            {o.status}
-                          </button>
+                            <option value="Processing">Processing</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                          </select>
                         </td>
                       </tr>
                     ))}
