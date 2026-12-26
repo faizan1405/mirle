@@ -27,6 +27,7 @@ import {
   Eye,
   EyeOff,
   Upload,
+  Pencil,
 } from "lucide-react";
 import { PRODUCTS, Product, CATEGORIES, formatINR } from "@/lib/data";
 import {
@@ -36,6 +37,12 @@ import {
   saveSiteConfig,
   resetSiteConfig,
 } from "@/lib/siteConfig";
+import {
+  fetchLiveStore,
+  saveLiveStore,
+  LiveProduct,
+  StoreCategory,
+} from "@/lib/storeClient";
 
 type AdminSection =
   | "dashboard"
@@ -181,6 +188,11 @@ export default function AdminPage() {
       })
       .catch(() => setIsAuthenticated(false))
       .finally(() => setAuthChecking(false));
+
+    fetchLiveStore().then((store) => {
+      setProducts(store.products);
+      setCategories(store.categories);
+    });
   }, []);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -214,7 +226,7 @@ export default function AdminPage() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Live States
-  const [products, setProducts] = useState<AdminProduct[]>(
+  const [products, setProducts] = useState<LiveProduct[]>(
     PRODUCTS.map((p) => ({
       ...p,
       seoKeywords: [p.category.toLowerCase(), p.brand.toLowerCase(), "mirle luxury"],
@@ -223,21 +235,22 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [customers] = useState<Customer[]>(INITIAL_CUSTOMERS);
   const [categories, setCategories] =
-    useState<CategoryItem[]>(INITIAL_CATEGORIES);
+    useState<StoreCategory[]>(INITIAL_CATEGORIES);
   const [search, setSearch] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
 
-  // Add Product Form State
+  // Add / Edit Product Form State
   const [newName, setNewName] = useState("");
   const [newBrand, setNewBrand] = useState("Mirle Atelier");
-  const [newCategory, setNewCategory] =
-    useState<Product["category"]>("Fragrances");
+  const [newCategory, setNewCategory] = useState<string>("Fragrances");
   const [newPrice, setNewPrice] = useState("");
   const [newOriginalPrice, setNewOriginalPrice] = useState("");
   const [newBadge, setNewBadge] = useState("New Arrival");
   const [newSeoKeywords, setNewSeoKeywords] = useState("");
+  const [newImage, setNewImage] = useState("/images/products/item-1.jpeg");
   const [newDesc, setNewDesc] = useState("");
-  const [productAddedToast, setProductAddedToast] = useState(false);
+  const [productAddedToast, setProductAddedToast] = useState<string | null>(null);
 
   // Add Category Form State
   const [catName, setCatName] = useState("");
@@ -303,7 +316,46 @@ export default function AdminPage() {
       p.category.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleAddProduct = (e: React.FormEvent) => {
+  const openNewProductModal = () => {
+    setEditingProductId(null);
+    setNewName("");
+    setNewBrand("Mirle Atelier");
+    setNewCategory(categories[0]?.name || "Fragrances");
+    setNewPrice("");
+    setNewOriginalPrice("");
+    setNewBadge("New Arrival");
+    setNewSeoKeywords("");
+    setNewImage("/images/products/item-1.jpeg");
+    setNewDesc("");
+    setShowAddModal(true);
+  };
+
+  const openEditProductModal = (p: LiveProduct) => {
+    setEditingProductId(p.id);
+    setNewName(p.name);
+    setNewBrand(p.brand);
+    setNewCategory(p.category);
+    setNewPrice(String(p.price));
+    setNewOriginalPrice(p.originalPrice ? String(p.originalPrice) : "");
+    setNewBadge(p.badge || "");
+    setNewSeoKeywords((p.seoKeywords || []).join(", "));
+    setNewImage(p.image);
+    setNewDesc(p.description);
+    setShowAddModal(true);
+  };
+
+  const syncCounts = (
+    nextProducts: LiveProduct[],
+    nextCategories: StoreCategory[]
+  ): StoreCategory[] =>
+    nextCategories.map((c) => ({
+      ...c,
+      count: nextProducts.filter(
+        (p) => p.category.toLowerCase() === c.name.toLowerCase()
+      ).length,
+    }));
+
+  const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newPrice) return;
 
@@ -312,47 +364,78 @@ export default function AdminPage() {
       .map((k) => k.trim())
       .filter(Boolean);
 
-    const created: AdminProduct = {
-      id: `mirle-${Date.now()}`,
-      name: newName.trim(),
-      brand: newBrand.trim() || "Mirle Atelier",
-      category: newCategory,
-      price: Number(newPrice),
-      originalPrice: newOriginalPrice ? Number(newOriginalPrice) : undefined,
-      rating: 4.9,
-      reviews: 1,
-      badge: newBadge.trim() || undefined,
-      image: "/images/products/item-1.jpeg",
-      hoverImage: "/images/products/item-2.jpeg",
-      description:
-        newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
-      seller: "Mirle Official",
-      seoKeywords:
-        parsedKeywords.length > 0
-          ? parsedKeywords
-          : [newCategory.toLowerCase(), "mirle"],
-    };
+    let nextProducts: LiveProduct[];
+    if (editingProductId) {
+      nextProducts = products.map((p) =>
+        p.id === editingProductId
+          ? {
+              ...p,
+              name: newName.trim(),
+              brand: newBrand.trim() || "Mirle Atelier",
+              category: newCategory,
+              price: Number(newPrice),
+              originalPrice: newOriginalPrice
+                ? Number(newOriginalPrice)
+                : undefined,
+              badge: newBadge.trim() || undefined,
+              image: newImage || p.image,
+              description:
+                newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
+              seoKeywords:
+                parsedKeywords.length > 0
+                  ? parsedKeywords
+                  : [newCategory.toLowerCase(), "mirle"],
+            }
+          : p
+      );
+    } else {
+      const created: LiveProduct = {
+        id: `mirle-${Date.now()}`,
+        name: newName.trim(),
+        brand: newBrand.trim() || "Mirle Atelier",
+        category: newCategory,
+        price: Number(newPrice),
+        originalPrice: newOriginalPrice ? Number(newOriginalPrice) : undefined,
+        rating: 4.9,
+        reviews: 1,
+        badge: newBadge.trim() || undefined,
+        image: newImage || "/images/products/item-1.jpeg",
+        hoverImage: "/images/products/item-2.jpeg",
+        description:
+          newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
+        seller: "Mirle Official",
+        seoKeywords:
+          parsedKeywords.length > 0
+            ? parsedKeywords
+            : [newCategory.toLowerCase(), "mirle"],
+      };
+      nextProducts = [created, ...products];
+    }
 
-    setProducts([created, ...products]);
-    setNewName("");
-    setNewPrice("");
-    setNewOriginalPrice("");
-    setNewSeoKeywords("");
-    setNewDesc("");
+    const nextCategories = syncCounts(nextProducts, categories);
+    setProducts(nextProducts);
+    setCategories(nextCategories);
+    await saveLiveStore({ products: nextProducts, categories: nextCategories });
+
+    setEditingProductId(null);
     setShowAddModal(false);
     setSection("products");
-    setProductAddedToast(true);
-    setTimeout(() => setProductAddedToast(false), 3000);
+    setProductAddedToast(editingProductId ? "Product Updated Live!" : "Product Added Live!");
+    setTimeout(() => setProductAddedToast(null), 3000);
   };
 
-  const handleDeleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+  const handleDeleteProduct = async (id: string) => {
+    const nextProducts = products.filter((p) => p.id !== id);
+    const nextCategories = syncCounts(nextProducts, categories);
+    setProducts(nextProducts);
+    setCategories(nextCategories);
+    await saveLiveStore({ products: nextProducts, categories: nextCategories });
   };
 
-  const handleAddCategory = (e: React.FormEvent) => {
+  const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
-    setCategories([
+    const nextCategories = syncCounts(products, [
       ...categories,
       {
         name: catName.trim(),
@@ -361,12 +444,16 @@ export default function AdminPage() {
         count: 0,
       },
     ]);
+    setCategories(nextCategories);
+    await saveLiveStore({ products, categories: nextCategories });
     setCatName("");
     setCatDesc("");
   };
 
-  const handleDeleteCategory = (name: string) => {
-    setCategories((prev) => prev.filter((c) => c.name !== name));
+  const handleDeleteCategory = async (name: string) => {
+    const nextCategories = categories.filter((c) => c.name !== name);
+    setCategories(nextCategories);
+    await saveLiveStore({ products, categories: nextCategories });
   };
 
   const cycleOrderStatus = (id: string) => {
@@ -598,7 +685,7 @@ export default function AdminPage() {
           </div>
 
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={openNewProductModal}
             className="px-4 py-2 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
@@ -715,7 +802,7 @@ export default function AdminPage() {
                 <div className="flex items-center gap-3">
                   {productAddedToast && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                      <CheckCircle2 className="w-4 h-4" /> Product Added!
+                      <CheckCircle2 className="w-4 h-4" /> {productAddedToast}
                     </span>
                   )}
                   <span className="text-xs font-semibold text-black/55">
@@ -780,9 +867,17 @@ export default function AdminPage() {
                           <td className="py-3.5 px-4 text-xs font-semibold">
                             ★ {p.rating.toFixed(1)} ({p.reviews})
                           </td>
-                          <td className="py-3.5 px-4 text-right">
+                          <td className="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                            <button
+                              onClick={() => openEditProductModal(p)}
+                              aria-label={`Edit ${p.name}`}
+                              className="p-2 rounded-lg text-black/50 hover:text-[#B5891B] hover:bg-[#FAF5E8] transition-colors cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
                             <button
                               onClick={() => handleDeleteProduct(p.id)}
+                              aria-label={`Delete ${p.name}`}
                               className="p-2 rounded-lg text-black/40 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -797,17 +892,17 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* 3. ADD PRODUCT MODAL (TRIGGERED FROM PRODUCTS / TOP BAR) */}
+          {/* 3. ADD / EDIT PRODUCT MODAL (SYNCED LIVE TO WEBSITE) */}
           {showAddModal && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
               <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-5">
                   <div>
                     <h2 className="font-[family-name:var(--font-syne)] text-lg font-extrabold uppercase">
-                      Add New Product
+                      {editingProductId ? "Edit Product" : "Add New Product"}
                     </h2>
                     <p className="text-xs text-black/55 mt-0.5">
-                      Publish a new luxury item with SEO keywords.
+                      Changes publish live on the Mirle storefront.
                     </p>
                   </div>
                   <button
@@ -931,11 +1026,45 @@ export default function AdminPage() {
                     />
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                      Product Image
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={newImage}
+                        alt="Preview"
+                        className="w-12 h-12 rounded-lg object-cover border border-black/10 shrink-0"
+                      />
+                      <label className="px-3.5 py-2 rounded-lg bg-[#FAF5E8] border border-[#D4AF37]/50 hover:bg-[#EFE0B5] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                        <Upload className="w-3.5 h-3.5 text-[#B5891B]" />
+                        Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleMediaUpload(e.target.files?.[0], (url) =>
+                              setNewImage(url)
+                            )
+                          }
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        value={newImage}
+                        onChange={(e) => setNewImage(e.target.value)}
+                        placeholder="Image URL"
+                        className="w-full border border-black/15 rounded-lg px-3 py-2 text-xs outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
                     className="w-full py-3 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    Publish Product
+                    {editingProductId ? "Save Product Changes" : "Publish Product"}
                   </button>
                 </form>
               </div>

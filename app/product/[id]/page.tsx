@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -18,14 +18,21 @@ import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { ProductCard } from "@/components/ProductCard";
 import { PRODUCTS, formatINR } from "@/lib/data";
+import { fetchLiveStore, LiveProduct } from "@/lib/storeClient";
 
 function ProductDetailContent() {
   const params = useParams();
   const router = useRouter();
   const { addToCart, openCart } = useCart();
 
+  const [liveProducts, setLiveProducts] = useState<LiveProduct[]>(PRODUCTS);
+
+  useEffect(() => {
+    fetchLiveStore().then((store) => setLiveProducts(store.products));
+  }, []);
+
   const productId = typeof params?.id === "string" ? params.id : "";
-  const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS[0];
+  const product = liveProducts.find((p) => p.id === productId) || liveProducts[0];
 
   const gallery = [product.image, product.hoverImage].filter(Boolean) as string[];
   const [selectedImg, setSelectedImg] = useState(0);
@@ -38,7 +45,7 @@ function ProductDetailContent() {
       )
     : null;
 
-  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+  const relatedProducts = liveProducts.filter((p) => p.id !== product.id).slice(0, 3);
 
   const handleAdd = (buyNow = false) => {
     for (let i = 0; i < qty; i++) {

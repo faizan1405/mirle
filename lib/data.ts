@@ -2,7 +2,7 @@ export interface Product {
   id: string;
   name: string;
   brand: string;
-  category: "Fashion" | "Watches" | "Fragrances" | "Accessories" | "Lifestyle";
+  category: string;
   price: number;
   originalPrice?: number;
   rating: number;

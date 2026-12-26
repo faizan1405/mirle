@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { WordReveal, TextReveal } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
 import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig } from "@/lib/siteConfig";
+import { fetchLiveStore, LiveProduct, StoreCategory } from "@/lib/storeClient";
 
 const CATEGORY_BANNERS: Record<
   string,
@@ -50,17 +51,34 @@ const CATEGORY_BANNERS: Record<
 
 function CategoryPageContent() {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
+  const [liveProducts, setLiveProducts] = useState<LiveProduct[]>(PRODUCTS);
+  const [liveCategories, setLiveCategories] = useState<
+    { name: string; count: number }[]
+  >(CATEGORIES.map((c) => ({ name: c.name, count: c.count })));
   const params = useParams();
   const router = useRouter();
   const rawSlug = typeof params?.slug === "string" ? params.slug : "all";
 
   useEffect(() => {
     setSiteConfig(loadSiteConfig());
+    fetchLiveStore().then((store) => {
+      setLiveProducts(store.products);
+      setLiveCategories([
+        { name: "All", count: store.products.length },
+        ...store.categories.map((c: StoreCategory) => ({
+          name: c.name,
+          count: store.products.filter(
+            (p) => p.category.toLowerCase() === c.name.toLowerCase()
+          ).length,
+        })),
+      ]);
+    });
   }, []);
 
   const matchedCategory =
-    CATEGORIES.find((c) => c.name.toLowerCase() === rawSlug.toLowerCase())
-      ?.name || "All";
+    liveCategories.find((c) => c.name.toLowerCase() === rawSlug.toLowerCase())
+      ?.name ||
+    (rawSlug.toLowerCase() === "all" ? "All" : decodeURIComponent(rawSlug));
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"popularity" | "price-asc" | "price-desc">("popularity");
@@ -68,9 +86,10 @@ function CategoryPageContent() {
   const [discountOnly, setDiscountOnly] = useState(false);
 
   const filteredProducts = useMemo(() => {
-    const list = PRODUCTS.filter((p) => {
+    const list = liveProducts.filter((p) => {
       const matchesCat =
-        matchedCategory === "All" || p.category === matchedCategory;
+        matchedCategory.toLowerCase() === "all" ||
+        p.category.toLowerCase() === matchedCategory.toLowerCase();
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -89,7 +108,7 @@ function CategoryPageContent() {
     if (sortBy === "price-asc") return [...list].sort((a, b) => a.price - b.price);
     if (sortBy === "price-desc") return [...list].sort((a, b) => b.price - a.price);
     return [...list].sort((a, b) => b.reviews - a.reviews);
-  }, [matchedCategory, searchQuery, sortBy, priceFilter, discountOnly]);
+  }, [liveProducts, matchedCategory, searchQuery, sortBy, priceFilter, discountOnly]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF3E0] text-[#111111]">
@@ -178,7 +197,7 @@ function CategoryPageContent() {
                 Switch Category
               </p>
               <div className="flex flex-col gap-1.5">
-                {CATEGORIES.map((cat) => (
+                {liveCategories.map((cat) => (
                   <Link
                     key={cat.name}
                     href={`/category/${cat.name.toLowerCase()}`}

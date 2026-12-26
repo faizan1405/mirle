@@ -24,6 +24,7 @@ import {
 } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
 import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig } from "@/lib/siteConfig";
+import { fetchLiveStore, LiveProduct, StoreCategory } from "@/lib/storeClient";
 
 const HERO_CARDS = [
   {
@@ -139,10 +140,26 @@ const VIDEO_SHOWCASE = [
 
 function MirleStorefront() {
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
+  const [liveProducts, setLiveProducts] = useState<LiveProduct[]>(PRODUCTS);
+  const [liveCategories, setLiveCategories] = useState<
+    { name: string; count: number }[]
+  >(CATEGORIES.map((c) => ({ name: c.name, count: c.count })));
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
   useEffect(() => {
     setSiteConfig(loadSiteConfig());
+    fetchLiveStore().then((store) => {
+      setLiveProducts(store.products);
+      setLiveCategories([
+        { name: "All", count: store.products.length },
+        ...store.categories.map((c: StoreCategory) => ({
+          name: c.name,
+          count: store.products.filter(
+            (p) => p.category.toLowerCase() === c.name.toLowerCase()
+          ).length,
+        })),
+      ]);
+    });
   }, []);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"popularity" | "price-asc" | "price-desc">(
@@ -154,9 +171,10 @@ function MirleStorefront() {
   const [discountOnly, setDiscountOnly] = useState(false);
 
   const filteredProducts = useMemo(() => {
-    const list = PRODUCTS.filter((p) => {
+    const list = liveProducts.filter((p) => {
       const matchesCat =
-        activeCategory === "All" || p.category === activeCategory;
+        activeCategory === "All" ||
+        p.category.toLowerCase() === activeCategory.toLowerCase();
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
@@ -179,7 +197,7 @@ function MirleStorefront() {
     if (sortBy === "price-desc")
       return [...list].sort((a, b) => b.price - a.price);
     return [...list].sort((a, b) => b.reviews - a.reviews);
-  }, [activeCategory, searchQuery, sortBy, priceFilter, discountOnly]);
+  }, [liveProducts, activeCategory, searchQuery, sortBy, priceFilter, discountOnly]);
 
   const jumpToCategory = (cat: string) => {
     setActiveCategory(cat);
@@ -763,7 +781,7 @@ function MirleStorefront() {
                   Category
                 </p>
                 <div className="flex flex-col gap-1.5">
-                  {CATEGORIES.map((cat) => (
+                  {liveCategories.map((cat) => (
                     <button
                       key={cat.name}
                       onClick={() => setActiveCategory(cat.name)}

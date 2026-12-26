@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CATEGORIES } from "@/lib/data";
+import { fetchLiveStore } from "@/lib/storeClient";
 
 interface NavbarProps {
   activeCategory: string;
@@ -70,6 +71,19 @@ export function Navbar({
   const { totalItems, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
+  const [navCategories, setNavCategories] = useState<
+    { name: string; count: number }[]
+  >(CATEGORIES.map((c) => ({ name: c.name, count: c.count })));
+
+  useEffect(() => {
+    fetchLiveStore().then((store) => {
+      const allCount = store.products.length;
+      setNavCategories([
+        { name: "All", count: allCount },
+        ...store.categories.map((c) => ({ name: c.name, count: c.count })),
+      ]);
+    });
+  }, []);
 
   const handleCatClick = (cat: string) => {
     onSelectCategory(cat);
@@ -111,7 +125,7 @@ export function Navbar({
 
         {/* Category Links with Mega-Menu Trigger */}
         <nav className="hidden lg:flex items-center gap-6">
-          {CATEGORIES.map((cat) => {
+          {navCategories.map((cat) => {
             const isActive = activeCategory === cat.name;
             const hasMega = Boolean(MEGA_MENU_DATA[cat.name]);
             return (
@@ -235,7 +249,7 @@ export function Navbar({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#D4AF37]/25 bg-[#FAF3E0] px-4 py-3 flex flex-col gap-1.5">
-          {CATEGORIES.map((cat) => (
+          {navCategories.map((cat) => (
             <button
               key={cat.name}
               onClick={() => handleCatClick(cat.name)}
