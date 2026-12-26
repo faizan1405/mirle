@@ -257,6 +257,7 @@ export default function AdminPage() {
   );
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [customers, setCustomers] = useState<Customer[]>(INITIAL_CUSTOMERS);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [categories, setCategories] =
     useState<StoreCategory[]>(INITIAL_CATEGORIES);
   const [search, setSearch] = useState("");
@@ -1263,11 +1264,16 @@ export default function AdminPage() {
                       <th className="py-3.5 px-4">Orders</th>
                       <th className="py-3.5 px-4">Total Spent</th>
                       <th className="py-3.5 px-4">Tier</th>
+                      <th className="py-3.5 px-4 text-right">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-black/6 text-sm">
                     {customers.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#FAF8F5]/70">
+                      <tr
+                        key={c.id}
+                        onClick={() => setSelectedCustomer(c)}
+                        className="hover:bg-[#FAF5E8]/70 cursor-pointer transition-colors"
+                      >
                         <td className="py-3.5 px-4">
                           <p className="font-semibold">{c.name}</p>
                           <p className="text-xs text-black/50">{c.id}</p>
@@ -1288,11 +1294,128 @@ export default function AdminPage() {
                             {c.tier}
                           </span>
                         </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCustomer(c);
+                            }}
+                            className="px-3 py-1 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            View
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+
+              {/* CUSTOMER DETAILS POPUP MODAL */}
+              {selectedCustomer && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto">
+                    <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/10 mb-5">
+                      <div>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FAF5E8] text-[#B5891B] text-[10px] font-bold uppercase tracking-wider">
+                          {selectedCustomer.tier} • {selectedCustomer.id}
+                        </span>
+                        <h2 className="font-[family-name:var(--font-syne)] text-xl font-extrabold uppercase mt-1.5">
+                          {selectedCustomer.name}
+                        </h2>
+                        <p className="text-xs text-black/60 mt-0.5">
+                          {selectedCustomer.email} • {selectedCustomer.phone} •{" "}
+                          {selectedCustomer.city}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setSelectedCustomer(null)}
+                        aria-label="Close customer details"
+                        className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 mb-5">
+                      <div className="bg-[#FAF8F5] rounded-xl p-3.5 border border-black/8">
+                        <p className="text-[11px] font-bold uppercase text-black/50">
+                          Total Orders
+                        </p>
+                        <p className="text-lg font-extrabold mt-0.5">
+                          {selectedCustomer.orders}
+                        </p>
+                      </div>
+                      <div className="bg-[#FAF8F5] rounded-xl p-3.5 border border-black/8">
+                        <p className="text-[11px] font-bold uppercase text-black/50">
+                          Total Spent
+                        </p>
+                        <p className="text-lg font-extrabold text-[#B5891B] mt-0.5">
+                          {formatINR(selectedCustomer.spent)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-black/65 mb-3">
+                      Purchased Products &amp; Order History
+                    </h3>
+                    {(() => {
+                      const custOrders = orders.filter(
+                        (o) =>
+                          (selectedCustomer.email &&
+                            o.email?.toLowerCase() ===
+                              selectedCustomer.email.toLowerCase()) ||
+                          (selectedCustomer.phone &&
+                            o.phone === selectedCustomer.phone) ||
+                          o.customer.toLowerCase() ===
+                            selectedCustomer.name.toLowerCase()
+                      );
+                      if (custOrders.length === 0) {
+                        return (
+                          <p className="text-xs text-black/55 py-4 text-center bg-[#FAF8F5] rounded-xl">
+                            No detailed order records matched yet.
+                          </p>
+                        );
+                      }
+                      return (
+                        <div className="space-y-3">
+                          {custOrders.map((o) => (
+                            <div
+                              key={o.id}
+                              className="p-4 rounded-xl border border-black/10 bg-[#FAF8F5] text-xs space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="font-extrabold text-[#111111]">
+                                  {o.id} • {o.date}
+                                </span>
+                                <span className="font-bold text-[#B5891B]">
+                                  {formatINR(o.total)}
+                                </span>
+                              </div>
+                              <p className="text-sm font-semibold text-[#111111]">
+                                {o.item}
+                              </p>
+                              <p className="text-black/60">
+                                <strong>Address:</strong> {o.address || selectedCustomer.city}
+                              </p>
+                              <div className="flex items-center justify-between pt-1">
+                                <span className="text-black/60">
+                                  <strong>Payment:</strong>{" "}
+                                  {o.paymentMethod || "Online"}
+                                </span>
+                                <span className="px-2 py-0.5 rounded bg-white border border-black/10 font-bold">
+                                  {o.status}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
