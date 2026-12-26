@@ -863,7 +863,7 @@ function MirleStorefront() {
 
       {/* FOOTER */}
       <footer className="bg-[#111111] text-white py-14 px-4 sm:px-8">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <p className="font-[family-name:var(--font-syne)] text-2xl font-extrabold tracking-tight uppercase text-[#F3D778]">
               MIRLE
@@ -871,6 +871,23 @@ function MirleStorefront() {
             <p className="text-xs text-white/60 mt-1">
               Curated Luxury, Fashion, Horology &amp; Fragrances.
             </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/70">
+            <a href="/contact" className="hover:text-[#F3D778] transition-colors">
+              Contact Us
+            </a>
+            <a href="/privacy-policy" className="hover:text-[#F3D778] transition-colors">
+              Privacy Policy
+            </a>
+            <a href="/terms" className="hover:text-[#F3D778] transition-colors">
+              Terms &amp; Conditions
+            </a>
+            <a href="/refund-policy" className="hover:text-[#F3D778] transition-colors">
+              Refund &amp; Cancellation
+            </a>
+            <a href="/shipping-policy" className="hover:text-[#F3D778] transition-colors">
+              Shipping Policy
+            </a>
           </div>
           <p className="text-xs text-white/45">
             © 2026 Mirle. All rights reserved.
