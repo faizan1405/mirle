@@ -17,7 +17,7 @@ export default function TermsPage() {
           Terms &amp; Conditions
         </h1>
         <p>
-          By accessing and placing an order on MIRLE (https://mirle.in), you agree to be bound by these terms and conditions.
+          By accessing and placing an order on MIRLE (https://mirle.in), operated by <strong>AFZ INTERNATIONAL</strong> (GSTIN: 24AYQPL8236P1ZK), you agree to be bound by these terms and conditions.
         </p>
         <p>
           All prices are listed in Indian Rupees (INR) inclusive of applicable taxes unless stated otherwise. Orders are subject to product availability and payment verification via Razorpay or Cash on Delivery (COD).

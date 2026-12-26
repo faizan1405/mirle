@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MapPin, Building2, FileCheck2 } from "lucide-react";
 
 export const metadata = {
   title: "Contact Us | MIRLE",
-  description: "Contact Mirle customer support and concierge.",
+  description: "Contact Mirle (AFZ INTERNATIONAL) customer support and concierge.",
 };
 
 export default function ContactPage() {
@@ -21,16 +21,26 @@ export default function ContactPage() {
         </p>
         <div className="space-y-4 text-sm">
           <div className="flex items-center gap-3">
-            <Mail className="w-4 h-4 text-[#B5891B]" />
+            <Building2 className="w-4 h-4 text-[#B5891B] shrink-0" />
+            <span><strong>Registered Business:</strong> AFZ INTERNATIONAL (Proprietor: Lada Adil Mahamadsalim)</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <FileCheck2 className="w-4 h-4 text-[#B5891B] shrink-0" />
+            <span><strong>GSTIN:</strong> 24AYQPL8236P1ZK</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Mail className="w-4 h-4 text-[#B5891B] shrink-0" />
             <span><strong>Email:</strong> afzinternational786@gmail.com</span>
           </div>
           <div className="flex items-center gap-3">
-            <Phone className="w-4 h-4 text-[#B5891B]" />
+            <Phone className="w-4 h-4 text-[#B5891B] shrink-0" />
             <span><strong>Phone:</strong> +91 76001 51288</span>
           </div>
-          <div className="flex items-center gap-3">
-            <MapPin className="w-4 h-4 text-[#B5891B]" />
-            <span><strong>Business Address:</strong> Mirle Official Store, India (https://mirle.in)</span>
+          <div className="flex items-start gap-3">
+            <MapPin className="w-4 h-4 text-[#B5891B] shrink-0 mt-0.5" />
+            <span>
+              <strong>Registered Address:</strong> Shop No. SF/16, Golden Plaza, Desai Sheri, Nr. Sherdi Pith No Delo, Vora Bazar, Bhavnagar, Gujarat - 364001
+            </span>
           </div>
         </div>
       </div>
