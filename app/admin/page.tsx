@@ -836,7 +836,6 @@ export default function AdminPage() {
                         <th className="py-3.5 px-4">Category</th>
                         <th className="py-3.5 px-4">SEO Keywords</th>
                         <th className="py-3.5 px-4">Price</th>
-                        <th className="py-3.5 px-4">Rating</th>
                         <th className="py-3.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -879,9 +878,6 @@ export default function AdminPage() {
                           </td>
                           <td className="py-3.5 px-4 font-bold">
                             {formatINR(p.price)}
-                          </td>
-                          <td className="py-3.5 px-4 text-xs font-semibold">
-                            ★ {p.rating.toFixed(1)} ({p.reviews})
                           </td>
                           <td className="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
                             <button

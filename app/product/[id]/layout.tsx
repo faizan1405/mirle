@@ -58,11 +58,6 @@ async function ProductSchema({ params }: { params: Promise<{ id: string }> }) {
       availability: "https://schema.org/InStock",
       url: `https://mirle.vercel.app/product/${product.id}`,
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviews,
-    },
   };
 
   return (

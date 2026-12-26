@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShoppingBag, Star, Heart } from "lucide-react";
+import { ShoppingBag, Heart } from "lucide-react";
 import { Product, formatINR } from "@/lib/data";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -116,18 +116,9 @@ export function ProductCard({ product, index }: ProductCardProps) {
               </>
             )}
           </div>
+      </div>
 
-          {/* Rating */}
-          <div className="flex items-center gap-1.5 mt-2 text-xs text-black/60">
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#FAF5E8] text-[#B5891B] font-bold text-[11px]">
-              {product.rating.toFixed(1)}
-              <Star className="w-2.5 h-2.5 fill-[#B5891B]" />
-            </span>
-            <span>({product.reviews} reviews)</span>
-          </div>
-        </div>
-
-        {/* Add to Bag Button */}
+      {/* Add to Bag Button */}
         <button
           onClick={() => addToCart(product)}
           disabled={outOfStock}

@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Star,
   ShoppingBag,
   ShieldCheck,
   Truck,
@@ -139,17 +138,6 @@ function ProductDetailContent() {
               <h1 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111111] mt-1">
                 {product.name}
               </h1>
-
-              {/* Rating */}
-              <div className="flex items-center gap-2 mt-3">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF5E8] text-[#B5891B] text-xs font-bold">
-                  {product.rating.toFixed(1)}
-                  <Star className="w-3 h-3 fill-[#B5891B]" />
-                </span>
-                <span className="text-xs text-black/60 font-medium">
-                  {product.reviews} Verified Reviews
-                </span>
-              </div>
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mt-5 pb-5 border-b border-black/10">
