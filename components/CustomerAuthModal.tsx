@@ -105,7 +105,7 @@ export function CustomerAuthModal() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="font-[family-name:var(--font-syne)] text-xl font-extrabold uppercase text-[#111111]">
-              Sign In to Mirle
+              Sign In to Mirlé
             </h2>
             <p className="text-xs text-black/55 mt-0.5">
               Save your delivery details for fast COD &amp; Razorpay checkout.

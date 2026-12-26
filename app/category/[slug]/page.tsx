@@ -19,12 +19,12 @@ const CATEGORY_BANNERS: Record<
 > = {
   All: {
     img: "/images/banners/all-banner.webp",
-    tagline: "The Complete Mirle Edit",
+    tagline: "The Complete Mirlé Edit",
     subtitle: "Explore tailored fashion, Swiss horology, oud fragrances, and curated luxury.",
   },
   Fashion: {
     img: "/images/banners/fashion-banner.webp",
-    tagline: "Mirle Atelier Couture",
+    tagline: "Mirlé Atelier Couture",
     subtitle: "Tailored champagne-ivory silk trench coats and hand-embroidered eveningwear.",
   },
   Watches: {
@@ -44,7 +44,7 @@ const CATEGORY_BANNERS: Record<
   },
   Lifestyle: {
     img: "/images/banners/lifestyle-banner.webp",
-    tagline: "Mirle VIP Concierge",
+    tagline: "Mirlé VIP Concierge",
     subtitle: "Priority access to partner luxury hotels, private lounges, and chauffeur transfers.",
   },
 };
@@ -285,9 +285,9 @@ function CategoryPageContent() {
       <footer className="bg-[#111111] text-white py-12 px-4 sm:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <p className="font-[family-name:var(--font-syne)] text-2xl font-extrabold uppercase text-[#F3D778]">
-            MIRLE
+            MIRLÉ
           </p>
-          <p className="text-xs text-white/45">© 2026 Mirle. All rights reserved.</p>
+          <p className="text-xs text-white/45">© 2026 Mirlé. All rights reserved.</p>
         </div>
       </footer>
 

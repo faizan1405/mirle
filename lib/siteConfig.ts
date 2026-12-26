@@ -37,10 +37,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     "HELLO, GOLDEN LUXE SEASON! — Extra 10% Instant Savings via Razorpay & Free Express Shipping",
   hero: {
     img: "/images/mirle-banner.jpg",
-    badge: "Mirle Luxe Edit 2026",
+    badge: "Mirlé Luxe Edit 2026",
     headline: "RADIANCE, CRAFTED FOR YOU.",
     subtitle:
-      "Discover Mirle's curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
+      "Discover Mirlé's curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
   },
   campaignBanner: {
     img: "/images/products/item-5.jpeg",
@@ -78,13 +78,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   categoryBanners: {
     All: {
       img: "/images/banners/all-banner.webp",
-      tagline: "The Complete Mirle Edit",
+      tagline: "The Complete Mirlé Edit",
       subtitle:
         "Explore tailored fashion, Swiss horology, oud fragrances, and curated luxury.",
     },
     Fashion: {
       img: "/images/banners/fashion-banner.webp",
-      tagline: "Mirle Atelier Couture",
+      tagline: "Mirlé Atelier Couture",
       subtitle:
         "Tailored champagne-ivory silk trench coats and hand-embroidered eveningwear.",
     },
@@ -108,7 +108,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     Lifestyle: {
       img: "/images/banners/lifestyle-banner.webp",
-      tagline: "Mirle VIP Concierge",
+      tagline: "Mirlé VIP Concierge",
       subtitle:
         "Priority access to partner luxury hotels, private lounges, and chauffeur transfers.",
     },

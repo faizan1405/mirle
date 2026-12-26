@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, Mail, Phone, MapPin, Building2, FileCheck2 } from "lucide-react";
 
 export const metadata = {
-  title: "Contact Us | MIRLE",
-  description: "Contact Mirle (AFZ INTERNATIONAL) customer support and concierge.",
+  title: "Contact Us | MIRLÉ",
+  description: "Contact Mirlé (AFZ INTERNATIONAL) customer support and concierge.",
 };
 
 export default function ContactPage() {
@@ -11,7 +11,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-[#FAF3E0] text-[#111111] px-4 sm:px-8 py-12">
       <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-[#D4AF37]/30 p-6 sm:p-10 shadow-xs">
         <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9A7314] hover:underline mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back to Mirle
+          <ArrowLeft className="w-4 h-4" /> Back to Mirlé
         </Link>
         <h1 className="font-[family-name:var(--font-syne)] text-3xl font-extrabold uppercase mb-4">
           Contact Us

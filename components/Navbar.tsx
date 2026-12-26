@@ -42,7 +42,7 @@ const MEGA_MENU_DATA: Record<
       { title: "Haute Parfumerie", items: ["Oud Imperial Extrait", "Amber & Rose Elixir", "Saffron & Musk"] },
       { title: "Formats", items: ["100ml Crystal", "75ml Travel", "Discovery Sets"] },
     ],
-    featuredTitle: "Mirle Parfums",
+    featuredTitle: "Mirlé Parfums",
     featuredImage: "/images/products/item-5.jpeg",
   },
   Accessories: {
@@ -58,7 +58,7 @@ const MEGA_MENU_DATA: Record<
       { title: "VIP Concierge", items: ["Annual Travel Pass", "Private Lounge Access", "Chauffeur Transfers"] },
       { title: "Gifting", items: ["Luxury Gift Boxes", "Bespoke Hampers"] },
     ],
-    featuredTitle: "Mirle Concierge",
+    featuredTitle: "Mirlé Concierge",
     featuredImage: "/images/products/item-6.jpeg",
   },
 };
@@ -105,7 +105,7 @@ export function Navbar({
       <div className="bg-[#111111] text-[#F3D778] text-[11px] sm:text-xs font-medium px-4 sm:px-8 py-1.5 flex items-center justify-center">
         <span className="inline-flex items-center gap-1.5 truncate">
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          MIRLE LUXE BONANZA — Complimentary Gift &amp; Express Delivery Above ₹15,000
+          MIRLÉ LUXE BONANZA — Complimentary Gift &amp; Express Delivery Above ₹15,000
         </span>
       </div>
 
@@ -115,7 +115,7 @@ export function Navbar({
           href="/"
           className="font-[family-name:var(--font-syne)] text-2xl sm:text-[26px] font-extrabold tracking-tight uppercase text-[#111111] hover:text-[#9A7314] transition-colors shrink-0"
         >
-          MIRLE
+          MIRLÉ
         </Link>
 
         {/* Category Links with Mega-Menu Trigger */}
@@ -154,7 +154,7 @@ export function Navbar({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search on Mirle..."
+              placeholder="Search on Mirlé..."
               className="bg-transparent text-sm outline-none w-full placeholder:text-black/45"
             />
             {searchQuery && (

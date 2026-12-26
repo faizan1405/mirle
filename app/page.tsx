@@ -29,7 +29,7 @@ import { fetchLiveStore, LiveProduct, StoreCategory } from "@/lib/storeClient";
 const HERO_CARDS = [
   {
     tag: "Season 2026",
-    title: "Mirle Atelier Couture",
+    title: "Mirlé Atelier Couture",
     subtitle: "Up to 15% Off Signature Silk",
     img: "/images/products/item-1.jpeg",
     hoverImg: "/images/products/item-2.jpeg",
@@ -88,7 +88,7 @@ const SHOP_BY_CATEGORY = [
 
 const BRAND_CARDS = [
   {
-    brand: "Mirle Atelier",
+    brand: "Mirlé Atelier",
     offer: "Up to 15% Off",
     img: "/images/products/item-2.jpeg",
     hoverImg: "/images/products/item-1.jpeg",
@@ -102,7 +102,7 @@ const BRAND_CARDS = [
     cat: "Watches",
   },
   {
-    brand: "Mirle Parfums",
+    brand: "Mirlé Parfums",
     offer: "Up to 20% Off",
     img: "/images/products/item-5.jpeg",
     hoverImg: "/images/products/item-6.jpeg",
@@ -227,7 +227,7 @@ function MirleStorefront() {
         <section className="relative w-full h-[64vh] min-h-[440px] max-h-[680px] overflow-hidden bg-[#1A1612]">
           <motion.img
             src={siteConfig.hero.img}
-            alt="Mirle Signature Collection"
+            alt="Mirlé Signature Collection"
             initial={{ scale: 1.07, opacity: 0.9 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1.15, ease: [0.16, 1, 0.3, 1] }}
@@ -495,7 +495,7 @@ function MirleStorefront() {
         {/* 7. KINETIC MARQUEE TICKER */}
         <EditorialMarquee
           items={[
-            "MIRLE LUXE",
+            "MIRLÉ LUXE",
             "OUD IMPERIAL EXTRAIT",
             "FREE EXPRESS DELIVERY ABOVE ₹15,000",
             "SWISS HOROLOGY",
@@ -561,7 +561,7 @@ function MirleStorefront() {
             <FadeUp className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#F5E9C9] cursor-pointer shadow-sm">
               <img
                 src="/images/products/item-1.jpeg"
-                alt="Mirle Atelier Fashion"
+                alt="Mirlé Atelier Fashion"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
@@ -587,7 +587,7 @@ function MirleStorefront() {
             >
               <img
                 src="/images/products/item-5.jpeg"
-                alt="Mirle Parfums"
+                alt="Mirlé Parfums"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
@@ -618,14 +618,14 @@ function MirleStorefront() {
             <div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F3D778]">
                 <ShieldCheck className="w-4 h-4" />
-                Mirle Luxe Concierge
+                Mirlé Luxe Concierge
               </span>
               <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-extrabold uppercase mt-1">
                 The Best of Luxury, All In One Place
               </h2>
               <p className="text-sm text-white/80 mt-2 max-w-xl">
                 Unlock priority access to private lounges, luxury hotels, and
-                bespoke gifting with the Mirle VIP Concierge Pass.
+                bespoke gifting with the Mirlé VIP Concierge Pass.
               </p>
             </div>
             <span className="px-6 py-3 rounded-lg bg-[#FAF3E0] text-[#111111] text-xs font-bold uppercase tracking-wider shrink-0">
@@ -641,7 +641,7 @@ function MirleStorefront() {
         >
           <div className="mb-6">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9A7314] mb-1">
-              Mirle Films
+              Mirlé Films
             </p>
             <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-extrabold uppercase">
               <WordReveal text="Watch & Shop" />
@@ -748,7 +748,7 @@ function MirleStorefront() {
                 </p>
               </TextReveal>
               <h2 className="font-[family-name:var(--font-syne)] text-3xl sm:text-4xl font-extrabold tracking-tight uppercase">
-                <WordReveal text="Shop All Mirle" />
+                <WordReveal text="Shop All Mirlé" />
               </h2>
             </div>
           </div>
@@ -875,7 +875,7 @@ function MirleStorefront() {
             onClick={() => jumpToCategory("All")}
             className="w-full py-4 rounded-xl bg-[#B5891B] hover:bg-[#9A7314] text-white font-[family-name:var(--font-syne)] text-sm sm:text-base font-extrabold uppercase tracking-widest transition-colors cursor-pointer"
           >
-            Shop All Mirle Collections →
+            Shop All Mirlé Collections →
           </button>
         </section>
       </main>
@@ -885,7 +885,7 @@ function MirleStorefront() {
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <p className="font-[family-name:var(--font-syne)] text-2xl font-extrabold tracking-tight uppercase text-[#F3D778]">
-              MIRLE
+              MIRLÉ
             </p>
             <p className="text-xs text-white/60 mt-1">
               Curated Luxury, Fashion, Horology &amp; Fragrances.
@@ -909,7 +909,7 @@ function MirleStorefront() {
             </a>
           </div>
           <p className="text-xs text-white/45">
-            © 2026 Mirle. All rights reserved.
+            © 2026 Mirlé. All rights reserved.
           </p>
         </div>
       </footer>

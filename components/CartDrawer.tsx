@@ -130,7 +130,7 @@ export function CartDrawer() {
           phone: custPhone.trim(),
           address: `${custAddress.trim()}${custCity.trim() ? `, ${custCity.trim()}` : ""}`,
           city: custCity.trim() || "India",
-          item: itemSummary || "Mirle Order",
+          item: itemSummary || "Mirlé Order",
           itemsCount: totalItems,
           total: amountPaid,
           discount: appliedCoupon?.discount,
@@ -204,8 +204,8 @@ export function CartDrawer() {
         key: data.keyId,
         amount: data.amount,
         currency: data.currency,
-        name: "MIRLE",
-        description: `Mirle Order (${totalItems} items)`,
+        name: "MIRLÉ",
+        description: `Mirlé Order (${totalItems} items)`,
         order_id: data.orderId,
         theme: { color: "#B5891B" },
         modal: {
@@ -341,7 +341,7 @@ export function CartDrawer() {
 
                   <p className="text-xs text-black/60 max-w-xs mb-6">
                     {confirmedOrder.note ||
-                      "Thank you for shopping with Mirle. Your curated order is being prepared."}
+                      "Thank you for shopping with Mirlé. Your curated order is being prepared."}
                   </p>
 
                   <button
@@ -361,7 +361,7 @@ export function CartDrawer() {
                   </div>
                   <p className="font-semibold text-base mb-1">Your bag is empty</p>
                   <p className="text-sm text-black/50 max-w-xs">
-                    Explore Mirle&apos;s signature fashion, horology, and oud fragrances.
+                    Explore Mirlé&apos;s signature fashion, horology, and oud fragrances.
                   </p>
                 </div>
               ) : (

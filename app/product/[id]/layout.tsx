@@ -17,16 +17,16 @@ export async function generateMetadata({
       product.name,
       product.brand,
       product.category,
-      "Mirle",
+      "Mirlé",
       "Buy online India",
     ],
     alternates: {
       canonical: `/product/${product.id}`,
     },
     openGraph: {
-      title: `${product.name} | MIRLE`,
+      title: `${product.name} | MIRLÉ`,
       description: product.description,
-      url: `https://mirle.vercel.app/product/${product.id}`,
+      url: `https://mirle.in/product/${product.id}`,
       images: [
         {
           url: product.image,
@@ -45,7 +45,7 @@ async function ProductSchema({ params }: { params: Promise<{ id: string }> }) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: `https://mirle.vercel.app${product.image}`,
+    image: `https://mirle.in${product.image}`,
     description: product.description,
     brand: {
       "@type": "Brand",
@@ -56,7 +56,7 @@ async function ProductSchema({ params }: { params: Promise<{ id: string }> }) {
       priceCurrency: "INR",
       price: product.price,
       availability: "https://schema.org/InStock",
-      url: `https://mirle.vercel.app/product/${product.id}`,
+      url: `https://mirle.in/product/${product.id}`,
     },
   };
 

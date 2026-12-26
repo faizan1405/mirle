@@ -131,7 +131,7 @@ function OrdersContent() {
               href="/"
               className="inline-block px-6 py-2.5 rounded-lg bg-[#111111] text-white text-xs font-bold uppercase tracking-wider"
             >
-              Shop Mirle
+              Shop Mirlé
             </Link>
           </div>
         ) : (

@@ -100,7 +100,7 @@ const INITIAL_CATEGORIES: StoreCategory[] = CATEGORIES.filter(
   (c) => c.name !== "All"
 ).map((c) => ({
   name: c.name,
-  description: `Curated ${c.name.toLowerCase()} collection by Mirle.`,
+  description: `Curated ${c.name.toLowerCase()} collection by Mirlé.`,
   count: c.count,
 }));
 
@@ -193,7 +193,7 @@ export default function AdminPage() {
 
   // Add / Edit Product Form State
   const [newName, setNewName] = useState("");
-  const [newBrand, setNewBrand] = useState("Mirle Atelier");
+  const [newBrand, setNewBrand] = useState("Mirlé Atelier");
   const [newCategory, setNewCategory] = useState<string>("Fragrances");
   const [newPrice, setNewPrice] = useState("");
   const [newOriginalPrice, setNewOriginalPrice] = useState("");
@@ -217,7 +217,7 @@ export default function AdminPage() {
   const [catDesc, setCatDesc] = useState("");
 
   // Settings State
-  const [storeName, setStoreName] = useState("MIRLE");
+  const [storeName, setStoreName] = useState("MIRLÉ");
   const [freeShippingMin, setFreeShippingMin] = useState("15000");
   const [bannerOfferText, setBannerOfferText] = useState(
     "BEAUTY & LUXURY BONANZA — Complimentary Gift & Express Delivery Above ₹15,000"
@@ -313,7 +313,7 @@ export default function AdminPage() {
   const openNewProductModal = () => {
     setEditingProductId(null);
     setNewName("");
-    setNewBrand("Mirle Atelier");
+    setNewBrand("Mirlé Atelier");
     setNewCategory(categories[0]?.name || "Fragrances");
     setNewPrice("");
     setNewOriginalPrice("");
@@ -374,7 +374,7 @@ export default function AdminPage() {
           ? {
               ...p,
               name: newName.trim(),
-              brand: newBrand.trim() || "Mirle Atelier",
+              brand: newBrand.trim() || "Mirlé Atelier",
               category: newCategory,
               price: Number(newPrice),
               originalPrice: newOriginalPrice
@@ -385,7 +385,7 @@ export default function AdminPage() {
               stock: Number(newStock || 0),
               variants: parsedVariants.length > 0 ? parsedVariants : ["Standard"],
               description:
-                newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
+                newDesc.trim() || "Curated luxury edition from Mirlé Atelier.",
               seoKeywords:
                 parsedKeywords.length > 0
                   ? parsedKeywords
@@ -397,7 +397,7 @@ export default function AdminPage() {
       const created: LiveProduct = {
         id: `mirle-${Date.now()}`,
         name: newName.trim(),
-        brand: newBrand.trim() || "Mirle Atelier",
+        brand: newBrand.trim() || "Mirlé Atelier",
         category: newCategory,
         price: Number(newPrice),
         originalPrice: newOriginalPrice ? Number(newOriginalPrice) : undefined,
@@ -409,8 +409,8 @@ export default function AdminPage() {
         stock: Number(newStock || 0),
         variants: parsedVariants.length > 0 ? parsedVariants : ["Standard"],
         description:
-          newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
-        seller: "Mirle Official",
+          newDesc.trim() || "Curated luxury edition from Mirlé Atelier.",
+        seller: "Mirlé Official",
         seoKeywords:
           parsedKeywords.length > 0
             ? parsedKeywords
@@ -485,7 +485,7 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF3E0] text-[#111111]">
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#9A7314]">
-          Verifying Mirle Admin Session...
+          Verifying Mirlé Admin Session...
         </p>
       </div>
     );
@@ -500,7 +500,7 @@ export default function AdminPage() {
               <Lock className="w-5 h-5" />
             </div>
             <h1 className="font-[family-name:var(--font-syne)] text-2xl font-extrabold uppercase tracking-tight">
-              MIRLE ADMIN
+              MIRLÉ ADMIN
             </h1>
             <p className="text-xs text-black/55 mt-1">
               Sign in with your administrator email and password.
@@ -583,7 +583,7 @@ export default function AdminPage() {
       <aside className="hidden lg:flex w-64 flex-col bg-[#111111] text-white shrink-0 sticky top-0 h-screen">
         <div className="h-16 px-6 flex items-center justify-between border-b border-white/10">
           <span className="font-[family-name:var(--font-syne)] text-xl font-extrabold tracking-tight uppercase text-[#F3D778]">
-            MIRLE ADMIN
+            MIRLÉ ADMIN
           </span>
         </div>
 
@@ -636,7 +636,7 @@ export default function AdminPage() {
           <aside className="relative z-10 w-64 bg-[#111111] text-white flex flex-col h-full">
             <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
               <span className="font-[family-name:var(--font-syne)] text-lg font-extrabold text-[#F3D778]">
-                MIRLE ADMIN
+                MIRLÉ ADMIN
               </span>
               <button
                 onClick={() => setMobileNavOpen(false)}
@@ -914,7 +914,7 @@ export default function AdminPage() {
                       {editingProductId ? "Edit Product" : "Add New Product"}
                     </h2>
                     <p className="text-xs text-black/55 mt-0.5">
-                      Changes publish live on the Mirle storefront.
+                      Changes publish live on the Mirlé storefront.
                     </p>
                   </div>
                   <button

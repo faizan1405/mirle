@@ -34,7 +34,7 @@ function getDefaultStore(): StoreData {
     })),
     categories: CATEGORIES.filter((c) => c.name !== "All").map((c) => ({
       name: c.name,
-      description: `Curated ${c.name.toLowerCase()} collection by Mirle.`,
+      description: `Curated ${c.name.toLowerCase()} collection by Mirlé.`,
       count: PRODUCTS.filter((p) => p.category === c.name).length,
     })),
   };

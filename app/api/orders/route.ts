@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
       email: String(body.email || "").trim(),
       phone: String(body.phone || "").trim(),
       address: String(body.address || "").trim(),
-      item: String(body.item || "Mirle Order").trim(),
+      item: String(body.item || "Mirlé Order").trim(),
       itemsCount: Number(body.itemsCount || 1),
       total: Number(body.total || 0),
       discount: body.discount ? Number(body.discount) : undefined,

@@ -12,7 +12,7 @@ export async function generateMetadata({
     "All";
 
   const title = `${matched} Collection`;
-  const description = `Shop ${matched} at MIRLE — curated luxury ${matched.toLowerCase()} with express delivery, COD, and Razorpay online checkout.`;
+  const description = `Shop ${matched} at MIRLÉ — curated luxury ${matched.toLowerCase()} with express delivery, COD, and Razorpay online checkout.`;
 
   return {
     title,
@@ -21,9 +21,9 @@ export async function generateMetadata({
       canonical: `/category/${matched.toLowerCase()}`,
     },
     openGraph: {
-      title: `${title} | MIRLE`,
+      title: `${title} | MIRLÉ`,
       description,
-      url: `https://mirle.vercel.app/category/${matched.toLowerCase()}`,
+      url: `https://mirle.in/category/${matched.toLowerCase()}`,
     },
   };
 }

@@ -29,7 +29,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "mirle-01",
     name: "Aurelia Silk Trench Coat",
-    brand: "Mirle Atelier",
+    brand: "Mirlé Atelier",
     category: "Fashion",
     price: 48500,
     originalPrice: 55000,
@@ -40,7 +40,7 @@ export const PRODUCTS: Product[] = [
     hoverImage: "/images/products/item-2.jpeg",
     description:
       "Tailored champagne-ivory silk-blend trench coat with brushed gold hardware and hand-finished lapels.",
-    seller: "Mirle Atelier Dubai",
+    seller: "Mirlé Atelier Dubai",
   },
   {
     id: "mirle-02",
@@ -60,7 +60,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "mirle-03",
     name: "Oud Imperial Extrait 100ml",
-    brand: "Mirle Parfums",
+    brand: "Mirlé Parfums",
     category: "Fragrances",
     price: 18900,
     originalPrice: 22000,
@@ -71,12 +71,12 @@ export const PRODUCTS: Product[] = [
     hoverImage: "/images/products/item-6.jpeg",
     description:
       "Warm saffron, aged Cambodian oud, and ambergris bottled in hand-cut crystal with a 24k gold cap.",
-    seller: "Mirle Parfums",
+    seller: "Mirlé Parfums",
   },
   {
     id: "mirle-04",
     name: "Palace Leather Weekender",
-    brand: "Mirle Atelier",
+    brand: "Mirlé Atelier",
     category: "Accessories",
     price: 36000,
     rating: 4.9,
@@ -84,8 +84,8 @@ export const PRODUCTS: Product[] = [
     image: "/images/products/item-7.jpeg",
     hoverImage: "/images/products/item-8.jpeg",
     description:
-      "Full-grain Italian calfskin travel duffle with suede lining and custom Mirle brass lock.",
-    seller: "Mirle Atelier Dubai",
+      "Full-grain Italian calfskin travel duffle with suede lining and custom Mirlé brass lock.",
+    seller: "Mirlé Atelier Dubai",
   },
   {
     id: "mirle-05",
@@ -120,7 +120,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "mirle-07",
     name: "Amber & Rose Elixir 75ml",
-    brand: "Mirle Parfums",
+    brand: "Mirlé Parfums",
     category: "Fragrances",
     price: 14500,
     rating: 4.8,
@@ -129,12 +129,12 @@ export const PRODUCTS: Product[] = [
     hoverImage: "/images/products/item-5.jpeg",
     description:
       "Damask rose petals layered over Madagascar vanilla and golden benzoin resin.",
-    seller: "Mirle Parfums",
+    seller: "Mirlé Parfums",
   },
   {
     id: "mirle-08",
     name: "VIP Concierge Travel Pass",
-    brand: "Mirle Lifestyle",
+    brand: "Mirlé Lifestyle",
     category: "Lifestyle",
     price: 75000,
     rating: 5.0,
@@ -144,12 +144,12 @@ export const PRODUCTS: Product[] = [
     hoverImage: "/images/products/item-7.jpeg",
     description:
       "Annual priority access to partner luxury hotels, private cinema lounges, and chauffeur transfers.",
-    seller: "Mirle Concierge",
+    seller: "Mirlé Concierge",
   },
   {
     id: "mirle-test-01",
-    name: "Mirle Live Payment Test (₹1)",
-    brand: "Mirle Official",
+    name: "Mirlé Live Payment Test (₹1)",
+    brand: "Mirlé Official",
     category: "Lifestyle",
     price: 1,
     rating: 5.0,
@@ -159,7 +159,7 @@ export const PRODUCTS: Product[] = [
     hoverImage: "/images/products/item-6.jpeg",
     description:
       "₹1 live payment verification product for testing Razorpay Checkout.",
-    seller: "Mirle Official",
+    seller: "Mirlé Official",
   },
 ];
 

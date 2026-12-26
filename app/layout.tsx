@@ -17,22 +17,22 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mirle.vercel.app"),
+  metadataBase: new URL("https://mirle.in"),
   title: {
-    default: "MIRLE — Curated Luxury, Fashion, Fragrances & Lifestyle",
-    template: "%s | MIRLE",
+    default: "MIRLÃ‰ â€” Curated Luxury, Fashion, Fragrances & Lifestyle",
+    template: "%s | MIRLÃ‰",
   },
   description:
-    "Shop Mirle's curated collection of tailored silk fashion, Swiss horology, aged oud fragrances, Italian leather accessories, and VIP lifestyle essentials.",
+    "Shop MirlÃ©'s curated collection of tailored silk fashion, Swiss horology, aged oud fragrances, Italian leather accessories, and VIP lifestyle essentials.",
   keywords: [
-    "Mirle",
-    "Mirle luxury",
+    "MirlÃ©",
+    "MirlÃ© luxury",
     "oud perfume India",
     "luxury fashion India",
     "Swiss chronograph watches",
     "Italian leather weekender",
-    "Mirle Atelier",
-    "Mirle Parfums",
+    "MirlÃ© Atelier",
+    "MirlÃ© Parfums",
   ],
   alternates: {
     canonical: "/",
@@ -40,23 +40,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://mirle.vercel.app",
-    siteName: "MIRLE",
-    title: "MIRLE — Curated Luxury, Fashion, Fragrances & Lifestyle",
+    url: "https://mirle.in",
+    siteName: "MIRLÃ‰",
+    title: "MIRLÃ‰ â€” Curated Luxury, Fashion, Fragrances & Lifestyle",
     description:
-      "Discover Mirle's curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
+      "Discover MirlÃ©'s curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
     images: [
       {
         url: "/images/mirle-banner.jpg",
         width: 1200,
         height: 630,
-        alt: "MIRLE Luxury Storefront",
+        alt: "MIRLÃ‰ Luxury Storefront",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MIRLE — Curated Luxury, Fashion & Fragrances",
+    title: "MIRLÃ‰ â€” Curated Luxury, Fashion & Fragrances",
     description:
       "Tailored silk silhouettes, Swiss horology, and aged oud fragrances.",
     images: ["/images/mirle-banner.jpg"],
@@ -83,17 +83,17 @@ export default function RootLayout({
     "@graph": [
       {
         "@type": "Organization",
-        name: "MIRLE",
-        url: "https://mirle.vercel.app",
-        logo: "https://mirle.vercel.app/images/mirle-banner.jpg",
+        name: "MIRLÃ‰",
+        url: "https://mirle.in",
+        logo: "https://mirle.in/images/mirle-banner.jpg",
       },
       {
         "@type": "WebSite",
-        name: "MIRLE",
-        url: "https://mirle.vercel.app",
+        name: "MIRLÃ‰",
+        url: "https://mirle.in",
         potentialAction: {
           "@type": "SearchAction",
-          target: "https://mirle.vercel.app/category/all?q={search_term_string}",
+          target: "https://mirle.in/category/all?q={search_term_string}",
           "query-input": "required name=search_term_string",
         },
       },

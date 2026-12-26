@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CATEGORIES, PRODUCTS } from "@/lib/data";
 
-const BASE_URL = "https://mirle.vercel.app";
+const BASE_URL = "https://mirle.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const categoryUrls: MetadataRoute.Sitemap = CATEGORIES.map((cat) => ({
