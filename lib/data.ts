@@ -12,6 +12,8 @@ export interface Product {
   hoverImage?: string;
   description: string;
   seller: string;
+  stock?: number;
+  variants?: string[];
 }
 
 export const CATEGORIES = [

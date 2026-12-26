@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown, User, LogOut } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, Sparkles, ChevronDown, User, LogOut, Heart, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCustomer } from "@/context/CustomerContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { CATEGORIES } from "@/lib/data";
 import { fetchLiveStore } from "@/lib/storeClient";
 
@@ -71,6 +72,7 @@ export function Navbar({
   const router = useRouter();
   const { totalItems, openCart } = useCart();
   const { customer, openSignIn, signOut } = useCustomer();
+  const { wishlistIds, openWishlist } = useWishlist();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
   const [navCategories, setNavCategories] = useState<
@@ -106,6 +108,11 @@ export function Navbar({
           MIRLE LUXE BONANZA — Complimentary Gift &amp; Express Delivery Above ₹15,000
         </span>
         <div className="hidden sm:flex items-center gap-4 text-white/90 shrink-0">
+          <Link href="/orders" className="hover:text-[#F3D778] transition-colors inline-flex items-center gap-1">
+            <Package className="w-3 h-3" />
+            My Orders
+          </Link>
+          <span>|</span>
           <a href="#featured" className="hover:text-[#F3D778] transition-colors">
             Luxe Edits
           </a>
@@ -197,6 +204,19 @@ export function Navbar({
               Sign In
             </button>
           )}
+
+          <button
+            onClick={openWishlist}
+            aria-label="Open wishlist"
+            className="relative p-2.5 rounded-full hover:bg-[#F3E5C0] text-[#111111] transition-colors cursor-pointer shrink-0"
+          >
+            <Heart className="w-5 h-5" />
+            {wishlistIds.length > 0 && (
+              <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#111111] text-[#F3D778] text-[10px] font-bold flex items-center justify-center">
+                {wishlistIds.length}
+              </span>
+            )}
+          </button>
 
           <button
             onClick={openCart}

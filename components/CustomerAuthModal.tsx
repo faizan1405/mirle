@@ -1,8 +1,30 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, Mail, Phone, MapPin, User } from "lucide-react";
 import { useCustomer } from "@/context/CustomerContext";
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (cfg: Record<string, unknown>) => void;
+          renderButton: (el: HTMLElement, opts: Record<string, unknown>) => void;
+        };
+      };
+    };
+  }
+}
+
+function decodeJwtPayload(token: string): { name?: string; email?: string } | null {
+  try {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(base64));
+  } catch {
+    return null;
+  }
+}
 
 export function CustomerAuthModal() {
   const { signInOpen, closeSignIn, signIn } = useCustomer();
@@ -13,6 +35,53 @@ export function CustomerAuthModal() {
   const [city, setCity] = useState("");
   const [pincode, setPincode] = useState("");
   const [mode, setMode] = useState<"google" | "email">("google");
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+  useEffect(() => {
+    if (!signInOpen || !googleClientId) return;
+
+    const initGoogle = () => {
+      if (window.google?.accounts?.id && googleBtnRef.current) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: (resp: { credential?: string }) => {
+            if (resp.credential) {
+              const payload = decodeJwtPayload(resp.credential);
+              if (payload?.email) {
+                signIn({
+                  name: payload.name || payload.email.split("@")[0],
+                  email: payload.email,
+                  phone: "",
+                  address: "",
+                  city: "India",
+                  pincode: "",
+                  provider: "google",
+                });
+              }
+            }
+          },
+        });
+        googleBtnRef.current.innerHTML = "";
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          theme: "outline",
+          size: "large",
+          width: 340,
+          text: "continue_with",
+        });
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogle();
+    } else {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.onload = initGoogle;
+      document.body.appendChild(script);
+    }
+  }, [signInOpen, googleClientId, signIn]);
 
   if (!signInOpen) return null;
 
@@ -51,36 +120,40 @@ export function CustomerAuthModal() {
           </button>
         </div>
 
-        {/* Google Sign-In Visual Toggle */}
-        <button
-          type="button"
-          onClick={() => setMode("google")}
-          className={`w-full py-2.5 px-4 rounded-lg border text-xs font-bold flex items-center justify-center gap-2.5 mb-4 cursor-pointer transition-all ${
-            mode === "google"
-              ? "border-[#B5891B] bg-[#FAF5E8] text-[#111111]"
-              : "border-black/15 hover:bg-black/5 text-black/75"
-          }`}
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#4285F4"
-              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-            />
-          </svg>
-          Continue with Google Account
-        </button>
+        {/* Real Google OAuth Button (when NEXT_PUBLIC_GOOGLE_CLIENT_ID is set) */}
+        {googleClientId ? (
+          <div ref={googleBtnRef} className="mb-4 flex justify-center" />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setMode("google")}
+            className={`w-full py-2.5 px-4 rounded-lg border text-xs font-bold flex items-center justify-center gap-2.5 mb-4 cursor-pointer transition-all ${
+              mode === "google"
+                ? "border-[#B5891B] bg-[#FAF5E8] text-[#111111]"
+                : "border-black/15 hover:bg-black/5 text-black/75"
+            }`}
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+              />
+            </svg>
+            Continue with Google Account
+          </button>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>

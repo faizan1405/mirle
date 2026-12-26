@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ShoppingBag, Star } from "lucide-react";
+import { ShoppingBag, Star, Heart } from "lucide-react";
 import { Product, formatINR } from "@/lib/data";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 
 interface ProductCardProps {
   product: Product;
@@ -14,7 +15,10 @@ interface ProductCardProps {
 
 export function ProductCard({ product, index }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const [hovered, setHovered] = useState(false);
+  const wishlisted = isWishlisted(product.id);
+  const outOfStock = product.stock === 0;
 
   const discountPct = product.originalPrice
     ? Math.round(
@@ -37,36 +41,49 @@ export function ProductCard({ product, index }: ProductCardProps) {
       className="group flex flex-col bg-white rounded-xl border border-black/8 overflow-hidden hover:shadow-[0_12px_30px_rgba(181,137,27,0.1)] hover:border-[#B5891B]/40 transition-all duration-300"
     >
       {/* Image Container */}
-      <Link
-        href={`/product/${product.id}`}
-        className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FAF7F0] block"
-      >
-        <img
-          src={product.image}
-          alt={product.name}
-          className={`w-full h-full object-cover transition-all duration-700 ease-out ${
-            hovered && product.hoverImage
-              ? "opacity-0 scale-105"
-              : "opacity-100 group-hover:scale-105"
-          }`}
-        />
-        {product.hoverImage && (
+      <div className="relative aspect-[4/4.5] w-full overflow-hidden bg-[#FAF7F0]">
+        <Link href={`/product/${product.id}`} className="block w-full h-full">
           <img
-            src={product.hoverImage}
-            alt={`${product.name} alternate view`}
-            className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
-              hovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
+            src={product.image}
+            alt={product.name}
+            className={`w-full h-full object-cover transition-all duration-700 ease-out ${
+              hovered && product.hoverImage
+                ? "opacity-0 scale-105"
+                : "opacity-100 group-hover:scale-105"
             }`}
           />
-        )}
+          {product.hoverImage && (
+            <img
+              src={product.hoverImage}
+              alt={`${product.name} alternate view`}
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
+                hovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
+              }`}
+            />
+          )}
+        </Link>
 
         {/* Badge */}
         {product.badge && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#111111] text-[#F3D778] text-[10px] font-bold uppercase tracking-wider shadow-xs">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#111111] text-[#F3D778] text-[10px] font-bold uppercase tracking-wider shadow-xs pointer-events-none">
             {product.badge}
           </span>
         )}
-      </Link>
+
+        {/* Wishlist Heart */}
+        <button
+          type="button"
+          onClick={() => toggleWishlist(product.id)}
+          aria-label="Toggle wishlist"
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow-xs hover:scale-105 transition-transform cursor-pointer"
+        >
+          <Heart
+            className={`w-4 h-4 ${
+              wishlisted ? "fill-red-500 text-red-500" : "text-[#111111]"
+            }`}
+          />
+        </button>
+      </div>
 
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
@@ -113,10 +130,11 @@ export function ProductCard({ product, index }: ProductCardProps) {
         {/* Add to Bag Button */}
         <button
           onClick={() => addToCart(product)}
-          className="w-full py-2.5 px-4 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          disabled={outOfStock}
+          className="w-full py-2.5 px-4 rounded-lg bg-[#111111] hover:bg-[#B5891B] disabled:bg-black/25 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <ShoppingBag className="w-3.5 h-3.5" />
-          Add to Bag
+          {outOfStock ? "Out of Stock" : "Add to Bag"}
         </button>
       </div>
     </motion.article>

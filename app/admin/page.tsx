@@ -28,6 +28,7 @@ import {
   EyeOff,
   Upload,
   Pencil,
+  TicketPercent,
 } from "lucide-react";
 import { PRODUCTS, Product, CATEGORIES, formatINR } from "@/lib/data";
 import {
@@ -51,6 +52,7 @@ type AdminSection =
   | "categories"
   | "customers"
   | "orders"
+  | "coupons"
   | "banners"
   | "settings";
 
@@ -82,10 +84,12 @@ interface Customer {
   tier: "VIP Luxe" | "Gold" | "Member";
 }
 
-interface CategoryItem {
-  name: string;
-  description: string;
-  count: number;
+interface CouponItem {
+  code: string;
+  type: "percent" | "flat";
+  value: number;
+  minOrder: number;
+  active: boolean;
 }
 
 const INITIAL_ORDERS: Order[] = [
@@ -166,7 +170,7 @@ const INITIAL_CUSTOMERS: Customer[] = [
   },
 ];
 
-const INITIAL_CATEGORIES: CategoryItem[] = CATEGORIES.filter(
+const INITIAL_CATEGORIES: StoreCategory[] = CATEGORIES.filter(
   (c) => c.name !== "All"
 ).map((c) => ({
   name: c.name,
@@ -204,6 +208,12 @@ export default function AdminPage() {
       .then((d) => {
         if (Array.isArray(d.orders)) setOrders(d.orders);
         if (Array.isArray(d.customers)) setCustomers(d.customers);
+      })
+      .catch(() => {});
+    fetch("/api/coupons", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.coupons)) setCoupons(d.coupons);
       })
       .catch(() => {});
   }, []);
@@ -262,8 +272,17 @@ export default function AdminPage() {
   const [newBadge, setNewBadge] = useState("New Arrival");
   const [newSeoKeywords, setNewSeoKeywords] = useState("");
   const [newImage, setNewImage] = useState("/images/products/item-1.jpeg");
+  const [newStock, setNewStock] = useState("25");
+  const [newVariants, setNewVariants] = useState("50ml, 100ml");
   const [newDesc, setNewDesc] = useState("");
   const [productAddedToast, setProductAddedToast] = useState<string | null>(null);
+
+  // Coupons State
+  const [coupons, setCoupons] = useState<CouponItem[]>([]);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponType, setCouponType] = useState<"percent" | "flat">("percent");
+  const [couponValue, setCouponValue] = useState("10");
+  const [couponMin, setCouponMin] = useState("2000");
 
   // Add Category Form State
   const [catName, setCatName] = useState("");
@@ -295,6 +314,38 @@ export default function AdminPage() {
     reader.readAsDataURL(file);
   };
 
+  const handleAddCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!couponCode.trim()) return;
+    const next = [
+      {
+        code: couponCode.trim().toUpperCase(),
+        type: couponType,
+        value: Number(couponValue || 10),
+        minOrder: Number(couponMin || 0),
+        active: true,
+      },
+      ...coupons.filter((c) => c.code !== couponCode.trim().toUpperCase()),
+    ];
+    setCoupons(next);
+    setCouponCode("");
+    await fetch("/api/coupons", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coupons: next }),
+    });
+  };
+
+  const handleDeleteCoupon = async (code: string) => {
+    const next = coupons.filter((c) => c.code !== code);
+    setCoupons(next);
+    await fetch("/api/coupons", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coupons: next }),
+    });
+  };
+
   const handleSaveMedia = async () => {
     await saveLiveSiteConfig(siteConfig);
     setMediaSaved(true);
@@ -319,6 +370,7 @@ export default function AdminPage() {
     { id: "categories", label: "Categories", icon: Tags },
     { id: "customers", label: "Customers", icon: Users },
     { id: "orders", label: "Orders", icon: ShoppingCart },
+    { id: "coupons", label: "Coupons", icon: TicketPercent },
     { id: "banners", label: "Banners & Videos", icon: Film },
     { id: "settings", label: "Settings", icon: Settings },
   ];
@@ -340,6 +392,8 @@ export default function AdminPage() {
     setNewBadge("New Arrival");
     setNewSeoKeywords("");
     setNewImage("/images/products/item-1.jpeg");
+    setNewStock("25");
+    setNewVariants("Standard");
     setNewDesc("");
     setShowAddModal(true);
   };
@@ -354,6 +408,8 @@ export default function AdminPage() {
     setNewBadge(p.badge || "");
     setNewSeoKeywords((p.seoKeywords || []).join(", "));
     setNewImage(p.image);
+    setNewStock(String(p.stock ?? 25));
+    setNewVariants((p.variants || ["Standard"]).join(", "));
     setNewDesc(p.description);
     setShowAddModal(true);
   };
@@ -378,6 +434,11 @@ export default function AdminPage() {
       .map((k) => k.trim())
       .filter(Boolean);
 
+    const parsedVariants = newVariants
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
+
     let nextProducts: LiveProduct[];
     if (editingProductId) {
       nextProducts = products.map((p) =>
@@ -393,6 +454,8 @@ export default function AdminPage() {
                 : undefined,
               badge: newBadge.trim() || undefined,
               image: newImage || p.image,
+              stock: Number(newStock || 0),
+              variants: parsedVariants.length > 0 ? parsedVariants : ["Standard"],
               description:
                 newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
               seoKeywords:
@@ -415,6 +478,8 @@ export default function AdminPage() {
         badge: newBadge.trim() || undefined,
         image: newImage || "/images/products/item-1.jpeg",
         hoverImage: "/images/products/item-2.jpeg",
+        stock: Number(newStock || 0),
+        variants: parsedVariants.length > 0 ? parsedVariants : ["Standard"],
         description:
           newDesc.trim() || "Curated luxury edition from Mirle Atelier.",
         seller: "Mirle Official",
@@ -1038,6 +1103,33 @@ export default function AdminPage() {
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Stock Count
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={newStock}
+                        onChange={(e) => setNewStock(e.target.value)}
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                        Variants (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={newVariants}
+                        onChange={(e) => setNewVariants(e.target.value)}
+                        placeholder="50ml, 100ml or S, M, L"
+                        className="w-full border border-black/15 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-[#B5891B]"
+                      />
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
                       Description
@@ -1268,6 +1360,93 @@ export default function AdminPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {/* COUPONS SECTION */}
+          {section === "coupons" && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 bg-white rounded-xl border border-black/8 overflow-hidden">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-black/10 bg-[#FAF7F0] text-[11px] font-bold uppercase tracking-wider text-black/60">
+                      <th className="py-3.5 px-4">Code</th>
+                      <th className="py-3.5 px-4">Discount</th>
+                      <th className="py-3.5 px-4">Min Order</th>
+                      <th className="py-3.5 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/6 text-sm">
+                    {coupons.map((c) => (
+                      <tr key={c.code}>
+                        <td className="py-3.5 px-4 font-extrabold text-[#B5891B]">
+                          {c.code}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold">
+                          {c.type === "percent" ? `${c.value}% Off` : `₹${c.value} Off`}
+                        </td>
+                        <td className="py-3.5 px-4 text-black/65">
+                          {formatINR(c.minOrder)}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => handleDeleteCoupon(c.code)}
+                            className="p-1.5 rounded-lg text-black/40 hover:text-red-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="bg-white rounded-xl border border-black/8 p-6 h-fit">
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-extrabold uppercase mb-4">
+                  Create Coupon
+                </h3>
+                <form onSubmit={handleAddCoupon} className="space-y-3">
+                  <input
+                    type="text"
+                    required
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    placeholder="Coupon Code (e.g. MIRLE20)"
+                    className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#B5891B]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={couponType}
+                      onChange={(e) => setCouponType(e.target.value as "percent" | "flat")}
+                      className="border border-black/15 rounded-lg px-3 py-2 text-sm outline-none"
+                    >
+                      <option value="percent">Percent (%)</option>
+                      <option value="flat">Flat (₹)</option>
+                    </select>
+                    <input
+                      type="number"
+                      value={couponValue}
+                      onChange={(e) => setCouponValue(e.target.value)}
+                      placeholder="Value"
+                      className="border border-black/15 rounded-lg px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                  <input
+                    type="number"
+                    value={couponMin}
+                    onChange={(e) => setCouponMin(e.target.value)}
+                    placeholder="Min Order (INR)"
+                    className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  >
+                    Save Coupon
+                  </button>
+                </form>
               </div>
             </div>
           )}

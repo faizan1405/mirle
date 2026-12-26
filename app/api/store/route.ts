@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { PRODUCTS, CATEGORIES, Product } from "@/lib/data";
+import { dbGetJson, dbSetJson } from "@/lib/db";
 
 export interface StoreCategory {
   name: string;
@@ -21,6 +22,14 @@ function getDefaultStore(): StoreData {
   return {
     products: PRODUCTS.map((p) => ({
       ...p,
+      stock: p.stock ?? 25,
+      variants:
+        p.variants ??
+        (p.category === "Fragrances"
+          ? ["50ml", "100ml"]
+          : p.category === "Fashion"
+          ? ["S", "M", "L"]
+          : ["Standard"]),
       seoKeywords: [p.category.toLowerCase(), p.brand.toLowerCase(), "mirle"],
     })),
     categories: CATEGORIES.filter((c) => c.name !== "All").map((c) => ({
@@ -33,7 +42,12 @@ function getDefaultStore(): StoreData {
 
 let memoryStore: StoreData | null = null;
 
-function readStore(): StoreData {
+async function readStore(): Promise<StoreData> {
+  const dbData = await dbGetJson<StoreData>("store");
+  if (dbData && Array.isArray(dbData.products)) {
+    memoryStore = dbData;
+    return dbData;
+  }
   try {
     if (fs.existsSync(STORE_FILE)) {
       const raw = fs.readFileSync(STORE_FILE, "utf-8");
@@ -44,35 +58,33 @@ function readStore(): StoreData {
       }
     }
   } catch {
-    // fallback to memory/default
+    // fallback
   }
   if (memoryStore) return memoryStore;
   memoryStore = getDefaultStore();
   return memoryStore;
 }
 
-function writeStore(data: StoreData): boolean {
+async function writeStore(data: StoreData): Promise<void> {
   memoryStore = data;
+  await dbSetJson("store", data);
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2), "utf-8");
-    return true;
   } catch {
-    return false;
+    // ignore
   }
 }
 
 export async function GET() {
-  const data = readStore();
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const data = await readStore();
+  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as Partial<StoreData>;
-    const current = readStore();
+    const current = await readStore();
 
     const nextProducts = Array.isArray(body.products)
       ? body.products
@@ -91,12 +103,8 @@ export async function POST(req: NextRequest) {
       categories: nextCategories,
     };
 
-    const diskSaved = writeStore(updated);
-    return NextResponse.json({
-      ok: true,
-      diskSaved,
-      data: updated,
-    });
+    await writeStore(updated);
+    return NextResponse.json({ ok: true, data: updated });
   } catch {
     return NextResponse.json(
       { ok: false, error: "Failed to save store data" },

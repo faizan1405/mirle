@@ -36,8 +36,12 @@ function ProductDetailContent() {
 
   const gallery = [product.image, product.hoverImage].filter(Boolean) as string[];
   const [selectedImg, setSelectedImg] = useState(0);
+  const [selectedVariant, setSelectedVariant] = useState(0);
   const [qty, setQty] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
+  const variants = product.variants && product.variants.length > 0 ? product.variants : ["Standard"];
+  const stockCount = product.stock ?? 25;
+  const outOfStock = stockCount === 0;
 
   const discountPct = product.originalPrice
     ? Math.round(
@@ -172,42 +176,80 @@ function ProductDetailContent() {
                 Sold by: <span className="font-semibold text-[#111111]">{product.seller}</span>
               </p>
 
-              {/* Quantity + CTAs */}
+              {/* Quantity, Variants & Stock + CTAs */}
               <div className="mt-7 space-y-4">
-                <div className="flex items-center gap-4">
-                  <span className="text-xs font-bold uppercase tracking-wider text-black/70">
-                    Quantity
+                {/* Variants */}
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-black/70 mb-2">
+                    Select Variant
                   </span>
-                  <div className="inline-flex items-center border border-black/15 rounded-lg bg-[#FAF8F5]">
-                    <button
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="p-2 hover:bg-black/5 cursor-pointer"
-                      aria-label="Decrease quantity"
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="px-4 text-sm font-bold">{qty}</span>
-                    <button
-                      onClick={() => setQty((q) => q + 1)}
-                      className="p-2 hover:bg-black/5 cursor-pointer"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
+                  <div className="flex flex-wrap gap-2">
+                    {variants.map((v, idx) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setSelectedVariant(idx)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          selectedVariant === idx
+                            ? "border-[#B5891B] bg-[#111111] text-[#F3D778]"
+                            : "border-black/15 bg-[#FAF8F5] text-black/75 hover:border-black/40"
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
                   </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-black/70">
+                      Quantity
+                    </span>
+                    <div className="inline-flex items-center border border-black/15 rounded-lg bg-[#FAF8F5]">
+                      <button
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                        className="p-2 hover:bg-black/5 cursor-pointer"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="px-4 text-sm font-bold">{qty}</span>
+                      <button
+                        onClick={() => setQty((q) => Math.min(stockCount || 1, q + 1))}
+                        className="p-2 hover:bg-black/5 cursor-pointer"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-xs font-bold ${
+                      outOfStock ? "text-red-600" : "text-emerald-700"
+                    }`}
+                  >
+                    {outOfStock
+                      ? "Out of Stock"
+                      : stockCount <= 5
+                      ? `Only ${stockCount} left in stock`
+                      : `In Stock (${stockCount} available)`}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={() => handleAdd(false)}
-                    className="py-3.5 px-6 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    disabled={outOfStock}
+                    className="py-3.5 px-6 rounded-lg bg-[#111111] hover:bg-[#B5891B] disabled:bg-black/25 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <ShoppingBag className="w-4 h-4" />
-                    Add to Bag
+                    {outOfStock ? "Out of Stock" : "Add to Bag"}
                   </button>
                   <button
                     onClick={() => handleAdd(true)}
-                    className="py-3.5 px-6 rounded-lg bg-[#B5891B] hover:bg-[#9A7314] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    disabled={outOfStock}
+                    className="py-3.5 px-6 rounded-lg bg-[#B5891B] hover:bg-[#9A7314] disabled:bg-black/20 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     Buy Now (COD / Razorpay)

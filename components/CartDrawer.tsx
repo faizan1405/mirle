@@ -60,7 +60,34 @@ export function CartDrawer() {
   const [custEmail, setCustEmail] = useState("");
   const [custAddress, setCustAddress] = useState("");
   const [custCity, setCustCity] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
+
+  const finalTotal = Math.max(1, subtotal - (appliedCoupon?.discount || 0));
+
+  const handleApplyCoupon = async () => {
+    setCouponMsg(null);
+    if (!couponInput.trim()) return;
+    try {
+      const res = await fetch("/api/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponInput.trim(), subtotal }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        setAppliedCoupon({ code: data.coupon.code, discount: data.discount });
+        setCouponMsg(`Applied ${data.coupon.code}: -${formatINR(data.discount)}`);
+      } else {
+        setAppliedCoupon(null);
+        setCouponMsg(data.error || "Invalid coupon");
+      }
+    } catch {
+      setCouponMsg("Could not verify coupon");
+    }
+  };
 
   useEffect(() => {
     if (customer) {
@@ -106,6 +133,8 @@ export function CartDrawer() {
           item: itemSummary || "Mirle Order",
           itemsCount: totalItems,
           total: amountPaid,
+          discount: appliedCoupon?.discount,
+          couponCode: appliedCoupon?.code,
           paymentMethod: method,
           paymentId: orderId || id,
         }),
@@ -115,6 +144,8 @@ export function CartDrawer() {
     }
 
     setConfirmedOrder({ id, orderId, amount: amountPaid, method, note });
+    setAppliedCoupon(null);
+    setCouponInput("");
     clearCart();
   };
 
@@ -124,7 +155,7 @@ export function CartDrawer() {
       setErrorMsg("Please enter your Name, Phone Number, and Delivery Address.");
       return;
     }
-    const currentAmount = subtotal;
+    const currentAmount = finalTotal;
     if (paymentMethod === "cod") {
       await finishOrder(
         `MRL-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -456,6 +487,35 @@ export function CartDrawer() {
                   </div>
                 </div>
 
+                {/* Coupon Code */}
+                <div className="space-y-1">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                      placeholder="Coupon code (e.g. MIRLE10)"
+                      className="flex-1 bg-white border border-black/15 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-[#B5891B]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      className="px-3.5 py-1.5 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponMsg && (
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        appliedCoupon ? "text-emerald-700" : "text-red-600"
+                      }`}
+                    >
+                      {couponMsg}
+                    </p>
+                  )}
+                </div>
+
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-black/60 mb-1.5">
                     Select Payment Method
@@ -493,8 +553,10 @@ export function CartDrawer() {
                 )}
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-black/60">Subtotal</span>
-                  <span className="font-bold text-base">{formatINR(subtotal)}</span>
+                  <span className="text-black/60">
+                    {appliedCoupon ? `Total (${appliedCoupon.code} applied)` : "Subtotal"}
+                  </span>
+                  <span className="font-bold text-base">{formatINR(finalTotal)}</span>
                 </div>
 
                 <button
