@@ -34,8 +34,9 @@ import {
   DEFAULT_SITE_CONFIG,
   SiteConfig,
   loadSiteConfig,
-  saveSiteConfig,
+  saveLiveSiteConfig,
   resetSiteConfig,
+  fetchLiveSiteConfig,
 } from "@/lib/siteConfig";
 import {
   fetchLiveStore,
@@ -193,6 +194,7 @@ export default function AdminPage() {
       setProducts(store.products);
       setCategories(store.categories);
     });
+    fetchLiveSiteConfig().then((cfg) => setSiteConfig(cfg));
   }, []);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -282,15 +284,16 @@ export default function AdminPage() {
     reader.readAsDataURL(file);
   };
 
-  const handleSaveMedia = () => {
-    saveSiteConfig(siteConfig);
+  const handleSaveMedia = async () => {
+    await saveLiveSiteConfig(siteConfig);
     setMediaSaved(true);
     setTimeout(() => setMediaSaved(false), 3000);
   };
 
-  const handleResetMedia = () => {
+  const handleResetMedia = async () => {
     const fresh = resetSiteConfig();
     setSiteConfig(fresh);
+    await saveLiveSiteConfig(fresh);
     setMediaSaved(true);
     setTimeout(() => setMediaSaved(false), 2500);
   };

@@ -10,7 +10,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { ProductCard } from "@/components/ProductCard";
 import { WordReveal, TextReveal } from "@/components/MotionPrimitives";
 import { PRODUCTS, CATEGORIES } from "@/lib/data";
-import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig } from "@/lib/siteConfig";
+import { DEFAULT_SITE_CONFIG, SiteConfig, loadSiteConfig, fetchLiveSiteConfig } from "@/lib/siteConfig";
 import { fetchLiveStore, LiveProduct, StoreCategory } from "@/lib/storeClient";
 
 const CATEGORY_BANNERS: Record<
@@ -61,6 +61,7 @@ function CategoryPageContent() {
 
   useEffect(() => {
     setSiteConfig(loadSiteConfig());
+    fetchLiveSiteConfig().then((cfg) => setSiteConfig(cfg));
     fetchLiveStore().then((store) => {
       setLiveProducts(store.products);
       setLiveCategories([

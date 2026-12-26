@@ -160,3 +160,30 @@ export function resetSiteConfig(): SiteConfig {
   }
   return DEFAULT_SITE_CONFIG;
 }
+
+export async function fetchLiveSiteConfig(): Promise<SiteConfig> {
+  try {
+    const res = await fetch("/api/site-config", { cache: "no-store" });
+    if (res.ok) {
+      const data = (await res.json()) as SiteConfig;
+      saveSiteConfig(data);
+      return data;
+    }
+  } catch {
+    // fallback to localStorage
+  }
+  return loadSiteConfig();
+}
+
+export async function saveLiveSiteConfig(config: SiteConfig): Promise<void> {
+  saveSiteConfig(config);
+  try {
+    await fetch("/api/site-config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(config),
+    });
+  } catch {
+    // ignore
+  }
+}
