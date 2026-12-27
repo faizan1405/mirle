@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { dbGetJson, dbSetJson } from "@/lib/db";
+import { sendOrderNotification } from "@/lib/mailer";
 
 export interface LiveOrder {
   id: string;
@@ -165,6 +166,9 @@ export async function POST(req: NextRequest) {
     }
 
     await writeOrders({ orders: nextOrders, customers: nextCustomers });
+    sendOrderNotification(newOrder).catch((err) => {
+      console.error("[Mailer] Failed to send order notification:", err);
+    });
     return NextResponse.json({ ok: true, order: newOrder });
   } catch {
     return NextResponse.json(
