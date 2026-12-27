@@ -20,39 +20,6 @@ const DEFAULT_NOTIFY_EMAIL = "afzinternational786@gmail.com";
 
 export async function sendOrderNotification(order: OrderEmailPayload) {
   const to = process.env.ORDER_NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL;
-
-  const smtpHost = process.env.SMTP_HOST;
-  const smtpPort = Number(process.env.SMTP_PORT || 465);
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
-
-  const gmailUser = process.env.GMAIL_USER || DEFAULT_NOTIFY_EMAIL;
-  const gmailPass = process.env.GMAIL_APP_PASSWORD;
-
-  let transporter;
-  let fromEmail = smtpUser || gmailUser;
-
-  if (smtpHost && smtpUser && smtpPass) {
-    transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: { user: smtpUser, pass: smtpPass },
-    });
-    fromEmail = smtpUser;
-  } else if (gmailPass) {
-    transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    fromEmail = gmailUser;
-  } else {
-    console.warn(
-      "[Mailer] Neither SMTP_HOST/SMTP_USER/SMTP_PASS nor GMAIL_APP_PASSWORD is set; skipping order notification email."
-    );
-    return { skipped: true };
-  }
-
   const formattedTotal = `₹${Number(order.total || 0).toLocaleString("en-IN")}`;
   const subject = `New Mirlé Order ${order.id} — ${formattedTotal} (${order.paymentMethod})`;
 
@@ -81,12 +48,71 @@ export async function sendOrderNotification(order: OrderEmailPayload) {
     </div>
   `;
 
-  await transporter.sendMail({
-    from: `"Mirlé Store" <${fromEmail}>`,
-    to,
-    subject,
-    html,
-  });
+  // 1. Resend API (no SMTP/card required)
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.RESEND_FROM || "Mirlé Store <onboarding@resend.dev>",
+        to: [to],
+        subject,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Resend API error (${res.status}): ${errText}`);
+    }
+    return { sent: true, provider: "resend" };
+  }
 
-  return { sent: true };
+  // 2. Custom / Hostinger SMTP
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+
+  if (smtpHost && smtpUser && smtpPass) {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+    await transporter.sendMail({
+      from: `"Mirlé Store" <${smtpUser}>`,
+      to,
+      subject,
+      html,
+    });
+    return { sent: true, provider: "smtp" };
+  }
+
+  // 3. Gmail App Password
+  const gmailUser = process.env.GMAIL_USER || DEFAULT_NOTIFY_EMAIL;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD;
+
+  if (gmailPass) {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailPass },
+    });
+    await transporter.sendMail({
+      from: `"Mirlé Store" <${gmailUser}>`,
+      to,
+      subject,
+      html,
+    });
+    return { sent: true, provider: "gmail" };
+  }
+
+  console.warn(
+    "[Mailer] No email provider configured (RESEND_API_KEY, SMTP_*, or GMAIL_APP_PASSWORD); skipping notification."
+  );
+  return { skipped: true };
 }
