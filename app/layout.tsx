@@ -19,20 +19,20 @@ const syne = Syne({
 export const metadata: Metadata = {
   metadataBase: new URL("https://mirle.in"),
   title: {
-    default: "MIRLÃ‰ â€” Curated Luxury, Fashion, Fragrances & Lifestyle",
-    template: "%s | MIRLÃ‰",
+    default: "MIRLÉ — Curated Luxury, Fashion, Fragrances & Lifestyle",
+    template: "%s | MIRLÉ",
   },
   description:
-    "Shop MirlÃ©'s curated collection of tailored silk fashion, Swiss horology, aged oud fragrances, Italian leather accessories, and VIP lifestyle essentials.",
+    "Shop Mirlé's curated collection of tailored silk fashion, Swiss horology, aged oud fragrances, Italian leather accessories, and VIP lifestyle essentials.",
   keywords: [
-    "MirlÃ©",
-    "MirlÃ© luxury",
+    "Mirlé",
+    "Mirlé luxury",
     "oud perfume India",
     "luxury fashion India",
     "Swiss chronograph watches",
     "Italian leather weekender",
-    "MirlÃ© Atelier",
-    "MirlÃ© Parfums",
+    "Mirlé Atelier",
+    "Mirlé Parfums",
   ],
   alternates: {
     canonical: "/",
@@ -41,22 +41,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: "https://mirle.in",
-    siteName: "MIRLÃ‰",
-    title: "MIRLÃ‰ â€” Curated Luxury, Fashion, Fragrances & Lifestyle",
+    siteName: "MIRLÉ",
+    title: "MIRLÉ — Curated Luxury, Fashion, Fragrances & Lifestyle",
     description:
-      "Discover MirlÃ©'s curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
+      "Discover Mirlé's curated world of tailored silk fashion, Swiss horology, and signature oud fragrances.",
     images: [
       {
         url: "/images/mirle-banner.jpg",
         width: 1200,
         height: 630,
-        alt: "MIRLÃ‰ Luxury Storefront",
+        alt: "MIRLÉ Luxury Storefront",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MIRLÃ‰ â€” Curated Luxury, Fashion & Fragrances",
+    title: "MIRLÉ — Curated Luxury, Fashion & Fragrances",
     description:
       "Tailored silk silhouettes, Swiss horology, and aged oud fragrances.",
     images: ["/images/mirle-banner.jpg"],
@@ -83,13 +83,13 @@ export default function RootLayout({
     "@graph": [
       {
         "@type": "Organization",
-        name: "MIRLÃ‰",
+        name: "MIRLÉ",
         url: "https://mirle.in",
         logo: "https://mirle.in/images/mirle-banner.jpg",
       },
       {
         "@type": "WebSite",
-        name: "MIRLÃ‰",
+        name: "MIRLÉ",
         url: "https://mirle.in",
         potentialAction: {
           "@type": "SearchAction",
