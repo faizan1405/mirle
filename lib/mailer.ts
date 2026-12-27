@@ -19,21 +19,39 @@ export interface OrderEmailPayload {
 const DEFAULT_NOTIFY_EMAIL = "afzinternational786@gmail.com";
 
 export async function sendOrderNotification(order: OrderEmailPayload) {
-  const user = process.env.GMAIL_USER || DEFAULT_NOTIFY_EMAIL;
-  const pass = process.env.GMAIL_APP_PASSWORD;
   const to = process.env.ORDER_NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL;
 
-  if (!pass) {
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+
+  const gmailUser = process.env.GMAIL_USER || DEFAULT_NOTIFY_EMAIL;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD;
+
+  let transporter;
+  let fromEmail = smtpUser || gmailUser;
+
+  if (smtpHost && smtpUser && smtpPass) {
+    transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+    fromEmail = smtpUser;
+  } else if (gmailPass) {
+    transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailPass },
+    });
+    fromEmail = gmailUser;
+  } else {
     console.warn(
-      "[Mailer] GMAIL_APP_PASSWORD is not set; skipping order notification email."
+      "[Mailer] Neither SMTP_HOST/SMTP_USER/SMTP_PASS nor GMAIL_APP_PASSWORD is set; skipping order notification email."
     );
     return { skipped: true };
   }
-
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: { user, pass },
-  });
 
   const formattedTotal = `₹${Number(order.total || 0).toLocaleString("en-IN")}`;
   const subject = `New Mirlé Order ${order.id} — ${formattedTotal} (${order.paymentMethod})`;
@@ -64,7 +82,7 @@ export async function sendOrderNotification(order: OrderEmailPayload) {
   `;
 
   await transporter.sendMail({
-    from: `"Mirlé Store" <${user}>`,
+    from: `"Mirlé Store" <${fromEmail}>`,
     to,
     subject,
     html,
