@@ -175,15 +175,29 @@ export async function fetchLiveSiteConfig(): Promise<SiteConfig> {
   return loadSiteConfig();
 }
 
-export async function saveLiveSiteConfig(config: SiteConfig): Promise<void> {
-  saveSiteConfig(config);
+export async function saveLiveSiteConfig(
+  config: SiteConfig
+): Promise<{ ok: boolean; error?: string }> {
   try {
-    await fetch("/api/site-config", {
+    saveSiteConfig(config);
+  } catch {
+    // ignore localStorage quota errors
+  }
+  try {
+    const res = await fetch("/api/site-config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(config),
     });
-  } catch {
-    // ignore
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return { ok: false, error: data.error || `HTTP ${res.status}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
   }
 }

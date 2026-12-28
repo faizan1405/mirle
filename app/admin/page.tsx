@@ -229,17 +229,33 @@ export default function AdminPage() {
     loadSiteConfig()
   );
   const [mediaSaved, setMediaSaved] = useState(false);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [mediaSaving, setMediaSaving] = useState(false);
 
-  const handleMediaUpload = (
+  const handleMediaUpload = async (
     file: File | undefined,
-    onDone: (dataUrl: string) => void
+    onDone: (url: string) => void
   ) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") onDone(reader.result);
-    };
-    reader.readAsDataURL(file);
+    setMediaUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.ok && data.url) {
+        onDone(data.url);
+      } else {
+        alert(data.error || "Upload failed. Please try again.");
+      }
+    } catch {
+      alert("Upload failed due to a network error.");
+    } finally {
+      setMediaUploading(false);
+    }
   };
 
   const handleAddCoupon = async (e: React.FormEvent) => {
@@ -275,9 +291,18 @@ export default function AdminPage() {
   };
 
   const handleSaveMedia = async () => {
-    await saveLiveSiteConfig(siteConfig);
-    setMediaSaved(true);
-    setTimeout(() => setMediaSaved(false), 3000);
+    setMediaSaving(true);
+    try {
+      const result = await saveLiveSiteConfig(siteConfig);
+      if (result.ok) {
+        setMediaSaved(true);
+        setTimeout(() => setMediaSaved(false), 3000);
+      } else {
+        alert(`Failed to save changes: ${result.error || "Unknown error"}`);
+      }
+    } finally {
+      setMediaSaving(false);
+    }
   };
 
   const handleResetMedia = async () => {
@@ -1615,6 +1640,11 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
+                  {mediaUploading && (
+                    <span className="text-xs font-bold text-[#B5891B]">
+                      Uploading media...
+                    </span>
+                  )}
                   {mediaSaved && (
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
                       <CheckCircle2 className="w-4 h-4" /> Saved!
@@ -1622,16 +1652,18 @@ export default function AdminPage() {
                   )}
                   <button
                     onClick={handleResetMedia}
-                    className="px-4 py-2 rounded-lg border border-black/15 text-xs font-bold uppercase tracking-wider hover:bg-black/5 inline-flex items-center gap-1.5 cursor-pointer"
+                    disabled={mediaSaving || mediaUploading}
+                    className="px-4 py-2 rounded-lg border border-black/15 text-xs font-bold uppercase tracking-wider hover:bg-black/5 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset
                   </button>
                   <button
                     onClick={handleSaveMedia}
-                    className="px-5 py-2 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    disabled={mediaSaving || mediaUploading}
+                    className="px-5 py-2 rounded-lg bg-[#111111] hover:bg-[#B5891B] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    Save Changes
+                    {mediaSaving ? "Saving..." : "Save Changes"}
                   </button>
                 </div>
               </div>
