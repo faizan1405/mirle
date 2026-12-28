@@ -170,6 +170,9 @@ function MirleStorefront() {
     "all" | "under-25k" | "25k-75k" | "above-75k"
   >("all");
   const [discountOnly, setDiscountOnly] = useState(false);
+  const [activeVideo, setActiveVideo] = useState<
+    (typeof DEFAULT_SITE_CONFIG.videoReels)[number] | null
+  >(null);
 
   const filteredProducts = useMemo(() => {
     const list = liveProducts.filter((p) => {
@@ -656,7 +659,7 @@ function MirleStorefront() {
                 className="group relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#111111] cursor-pointer"
               >
                 <div
-                  onClick={() => jumpToCategory(v.cat)}
+                  onClick={() => setActiveVideo(v)}
                   className="w-full h-full"
                 >
                   {v.videoUrl ? (
@@ -915,6 +918,66 @@ function MirleStorefront() {
       </footer>
 
       <CartDrawer />
+
+      {activeVideo && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-[#111111] rounded-2xl overflow-hidden border border-white/15 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#F3D778]">
+                  {activeVideo.tag}
+                </span>
+                <h3 className="font-[family-name:var(--font-syne)] text-base font-bold text-white">
+                  {activeVideo.title}
+                </h3>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => {
+                    const cat = activeVideo.cat;
+                    setActiveVideo(null);
+                    jumpToCategory(cat);
+                  }}
+                  className="px-3.5 py-1.5 rounded-full bg-[#B5891B] hover:bg-[#D4AF37] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Shop {activeVideo.cat}
+                </button>
+                <button
+                  onClick={() => setActiveVideo(null)}
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold cursor-pointer"
+                  aria-label="Close video"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div className="bg-black flex items-center justify-center">
+              {activeVideo.videoUrl ? (
+                <video
+                  src={activeVideo.videoUrl}
+                  poster={activeVideo.img}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full max-h-[78vh] object-contain"
+                />
+              ) : (
+                <img
+                  src={activeVideo.img}
+                  alt={activeVideo.title}
+                  className="w-full max-h-[78vh] object-contain"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

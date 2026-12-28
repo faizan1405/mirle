@@ -82,9 +82,13 @@ export function Navbar({
   useEffect(() => {
     fetchLiveStore().then((store) => {
       const allCount = store.products.length;
+      const cats =
+        store.categories && store.categories.length > 0
+          ? store.categories
+          : CATEGORIES.filter((c) => c.name !== "All");
       setNavCategories([
         { name: "All", count: allCount },
-        ...store.categories.map((c) => ({ name: c.name, count: c.count })),
+        ...cats.map((c) => ({ name: c.name, count: c.count })),
       ]);
     });
   }, []);

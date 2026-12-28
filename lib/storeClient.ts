@@ -4,6 +4,7 @@ export interface StoreCategory {
   name: string;
   description: string;
   count: number;
+  img?: string;
 }
 
 export type LiveProduct = Product & { seoKeywords?: string[] };
